@@ -46,7 +46,7 @@ Grundsatz: **Was sich nachprüfen lässt (Daten, Zitate, Vorhandensein, Aktualit
 | `results/` | Rohantworten und Bewertungen je Lauf (`_v1`…`_v23`, `_s1`…`_s5`) |
 | `notes/` | technischer Bericht (DE, EN), Policy-Brief-Arbeitsdateien, Abbildungen |
 | `scripts/md_zu_docx.py` | Markdown → Word für Lesefassungen (Ausgabe nach `export/`, von Git ignoriert) |
-| `praesentation/the_librarian.html` | Präsentationsfilm (Englisch, ~3:40, ohne Sprecher), veröffentlicht unter https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd (freigegeben); Musik im Browser erzeugt |
+| `praesentation/the_librarian.html` | Präsentationsfilm (Englisch, ~3:50, mit Erzählstimme und Untertiteln), veröffentlicht unter https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd (freigegeben); Stimme: Kokoro-82M (Apache 2.0, lokal erzeugt mit `sprechertext_tts.py`), Musik im Browser erzeugt |
 | `verlauf/` | frühe Materialien (Interview, Ideen, Notebooks v1–v13); nicht der aktuelle Stand |
 
 Datenstände als Git-Tags `dataset-v1` … `dataset-v4`.
