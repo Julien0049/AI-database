@@ -2,7 +2,7 @@
 
 Annex A: technical report (Markdown -> HTML -> PDF via headless Google Chrome).
 Annex B: static demo page (recorded answers; saved copy of the demo artifact, one language, light print layout).
-Optionally prepends the policy brief PDF and merges everything with the macOS "Combine PDF Pages" tool.
+Optionally prepends the policy brief PDF and merges everything with Apple PDFKit (scripts/pdf_zusammenfuegen.swift), which keeps links.
 
   .venv/bin/python scripts/anhang_pdf.py --demo <folder with demo index.html and chart PNGs> [--brief-en x.pdf] [--brief-de y.pdf]
 
@@ -18,7 +18,7 @@ import subprocess
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "export" / "pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-JOIN = "/System/Library/Automator/Combine PDF Pages.action/Contents/MacOS/join"
+MERGE = ROOT / "scripts" / "pdf_zusammenfuegen.swift"  # PDFKit merge that keeps links
 DEMO_URL = "https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB"
 FILM_URL = "https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd"
 REPO_URL = "https://github.com/Julien0049/AI-database"
@@ -204,7 +204,7 @@ def build(lang, demo_dir, brief):
         parts.insert(0, pathlib.Path(brief))
         name = "policy_brief_mit_anlagen_de.pdf" if lang == "de" else "policy_brief_with_annexes_en.pdf"
     target = OUT / name
-    subprocess.run([JOIN, "-o", str(target)] + [str(p) for p in parts], check=True)
+    subprocess.run(["swift", str(MERGE), str(target)] + [str(p) for p in parts], check=True, stdout=subprocess.DEVNULL)
     print(target)
 
 
