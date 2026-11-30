@@ -1,0 +1,781 @@
+<title>The Librarian</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a 16:9 film frame drawn at 1280x720 and scaled to fit; flat illustrated characters (soldier, librarian) in SVG, captions in HTML on top; player bar below. One deliberate dark film look: an office and an archive at night, lit by the librarian's lamp. */
+:root {
+  --film: #0e1513;
+  --film-2: #16201c;
+  --wall: #1a2521;
+  --floor: #121a17;
+  --rule: #2a3631;
+  --ink: #eef1ea;
+  --ink-2: #9fb0a6;
+  --paper: #ece7da;
+  --paper-ink: #1d211e;
+  --paper-2: #d4ccb9;
+  --lamp: #f0a640;
+  --ok: #7fcf9a;
+  --warn: #f08a5d;
+  --font-display: "Barlow Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+body {
+  background: var(--film); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 40px;
+}
+.page { max-width: 1100px; margin: 0 auto; display: grid; gap: 16px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.head h1 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 28px; letter-spacing: .02em; }
+.head p { margin: 0; color: var(--ink-2); font-size: 14px; }
+a { color: var(--lamp); }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--lamp); outline-offset: 2px; }
+
+.screen { position: relative; width: 100%; aspect-ratio: 16 / 9; max-width: 100%; overflow: hidden; border-radius: 10px; background: var(--film); border: 1px solid var(--rule); }
+.screen:fullscreen { border-radius: 0; border: 0; }
+.canvas { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; transform: scale(var(--k, .5)); overflow: hidden; }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; overflow: hidden; }
+.scene svg.set { position: absolute; inset: 0; width: 1280px; height: 720px; overflow: visible; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.pad { position: absolute; inset: 0; padding: 64px 88px; }
+
+/* SVG animation parts */
+svg .tw { transform-box: fill-box; transform-origin: center; }
+svg .arm { transform-origin: 50% 6%; }
+svg .headg { transform-origin: 50% 100%; }
+svg .hand-clock { transform-origin: 50% 100%; }
+svg .base { transform-origin: 50% 100%; }
+
+/* HTML timed elements: --p (0..1) set from the timeline */
+.fx { opacity: var(--p, 0); transform: translateY(calc((1 - var(--p, 0)) * 18px)); }
+.fx-l { opacity: var(--p, 0); transform: translateX(calc((1 - var(--p, 0)) * -40px)); }
+.fx-r { opacity: var(--p, 0); transform: translateX(calc((1 - var(--p, 0)) * 40px)); }
+.fx-s { opacity: var(--p, 0); transform: scale(calc(.9 + var(--p, 0) * .1)); }
+.fx-stamp { opacity: var(--p, 0); transform: rotate(-12deg) scale(calc(2.2 - var(--p, 0) * 1.2)); }
+@media (prefers-reduced-motion: reduce) { .fx, .fx-l, .fx-r, .fx-s { transform: none; } .fx-stamp { transform: rotate(-12deg); } }
+
+.cap { position: absolute; left: 50%; bottom: 44px; transform: translateX(-50%); width: max-content; max-width: 1000px; text-align: center; }
+.cap span { display: inline-block; background: rgba(14,21,19,.82); border-radius: 6px; padding: 10px 20px; font-size: 32px; line-height: 1.3; text-wrap: balance; opacity: var(--p, 0); transform: translateY(calc((1 - var(--p, 0)) * 14px)); }
+.cap.top { top: 40px; bottom: auto; }
+.cap .warn { color: var(--warn); }
+.cap .amber { color: var(--lamp); }
+.kin { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--font-display); font-weight: 700; line-height: 1; text-wrap: balance; padding: 0 60px; }
+.eyebrow { font-family: var(--font-mono); font-size: 18px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--ink-2); }
+
+/* Paper cards */
+.task { position: absolute; left: 70px; top: 54px; background: var(--paper); color: var(--paper-ink); border-left: 8px solid var(--lamp); padding: 14px 22px; font-family: var(--font-mono); font-size: 22px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+.aar { position: absolute; background: var(--paper); color: var(--paper-ink); border-radius: 6px; padding: 22px 26px; display: grid; gap: 10px; box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+.aar .meta { font-family: var(--font-mono); font-size: 15px; color: #5f5e57; letter-spacing: .04em; }
+.aar h3 { margin: 0; font-size: 26px; font-weight: 600; }
+.aar p { margin: 0; font-size: 22px; }
+.aar .line { height: 9px; background: var(--paper-2); border-radius: 3px; }
+.aar .line.s { width: 70%; }
+.aar .hit { padding: 8px 10px; border-radius: 4px; background: linear-gradient(90deg, rgba(240,166,64,.6) calc(var(--p, 0) * 100%), transparent calc(var(--p, 0) * 100%)); }
+.stamp { position: absolute; font-family: var(--font-display); font-weight: 700; font-size: 64px; letter-spacing: .06em; color: #c2402a; border: 6px solid #c2402a; padding: 0 18px; border-radius: 6px; mix-blend-mode: multiply; }
+.virtues { position: absolute; left: 80px; right: 80px; top: 70px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.virtue { background: var(--paper); color: var(--paper-ink); border-radius: 6px; border-top: 6px solid var(--lamp); padding: 14px 16px; font-size: 22px; line-height: 1.25; font-weight: 500; box-shadow: 0 10px 24px rgba(0,0,0,.4); min-width: 0; }
+.bubble { position: absolute; background: var(--ink); color: var(--paper-ink); border-radius: 16px; padding: 12px 18px; font-size: 24px; box-shadow: 0 8px 20px rgba(0,0,0,.35); }
+.bubble::after { content: ""; position: absolute; bottom: -14px; left: 34px; border: 8px solid transparent; border-top: 8px solid var(--ink); border-left: 8px solid var(--ink); }
+.answer-card { position: absolute; background: var(--paper); color: var(--paper-ink); border-radius: 6px; border-top: 6px solid var(--lamp); padding: 14px 18px; width: 330px; font-size: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.45); }
+.answer-card sup { color: #a2641a; font-family: var(--font-mono); }
+.answer-card small { display: block; margin-top: 8px; font-family: var(--font-mono); font-size: 13px; color: #5f5e57; }
+.checks { position: absolute; display: grid; gap: 6px; font-family: var(--font-mono); font-size: 19px; }
+.checks span { background: rgba(14,21,19,.85); border-radius: 4px; padding: 4px 10px; }
+
+/* Demo monitor */
+.monitor { position: absolute; left: 120px; top: 50px; width: 1040px; height: 560px; background: #0b100e; border: 14px solid #2b302d; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.6); overflow: hidden; }
+.monitor .bar { height: 34px; background: #1c2421; display: flex; align-items: center; gap: 8px; padding: 0 14px; font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); }
+.monitor .bar i { width: 10px; height: 10px; border-radius: 50%; background: #3a4440; display: inline-block; }
+.chat { position: absolute; inset: 34px 0 0; padding: 26px 34px; }
+.ex { position: absolute; inset: 26px 34px; display: grid; align-content: start; gap: 14px; }
+.bubble-q { justify-self: end; max-width: 700px; background: var(--film-2); border: 1px solid var(--rule); border-radius: 14px 14px 4px 14px; padding: 12px 18px; font-size: 24px; }
+.searching { font-family: var(--font-mono); font-size: 17px; color: var(--ink-2); }
+.bubble-a { max-width: 900px; background: var(--paper); color: var(--paper-ink); border-radius: 14px 14px 14px 4px; padding: 18px 22px; font-size: 24px; line-height: 1.45; }
+.bubble-a sup { color: #a2641a; font-family: var(--font-mono); font-size: 15px; }
+.src { font-family: var(--font-mono); font-size: 16px; color: var(--ink-2); }
+.chips { display: flex; gap: 12px; flex-wrap: wrap; }
+.chip { font-family: var(--font-mono); font-size: 18px; padding: 5px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--film-2); }
+.chip.ok { border-color: var(--ok); color: var(--ok); }
+.warnbox { max-width: 900px; border: 2px solid var(--warn); background: rgba(240,138,93,.12); border-radius: 8px; padding: 12px 16px; font-size: 21px; }
+.warnbox b { color: var(--warn); }
+
+/* Results */
+.part { position: absolute; inset: 60px 88px; display: grid; align-content: center; gap: 30px; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.stat { border-top: 4px solid var(--lamp); padding-top: 16px; display: grid; gap: 8px; }
+.stat .num { font-family: var(--font-display); font-weight: 700; font-size: 120px; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { font-size: 22px; color: var(--ink-2); }
+.gpus { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: end; }
+.gpu-col { display: grid; gap: 14px; justify-items: start; }
+.gpu-row { display: flex; flex-wrap: wrap; gap: 8px; min-height: 96px; align-items: end; max-width: 520px; }
+.gpu { width: 58px; height: 40px; border-radius: 4px; background: #3e4a45; border: 2px solid #6d8579; position: relative; }
+.gpu::before, .gpu::after { content: ""; position: absolute; top: 8px; width: 18px; height: 18px; border-radius: 50%; border: 2px solid #9fb0a6; }
+.gpu::before { left: 6px; } .gpu::after { right: 6px; }
+.gpu-col .big { font-family: var(--font-display); font-weight: 700; font-size: 100px; line-height: 1; }
+.gpu-col .lbl { font-size: 22px; }
+.gpu-col .lbl b { color: var(--lamp); }
+.gpu-col.key .big { color: var(--lamp); }
+.bars { display: grid; gap: 10px; }
+.brow { display: grid; grid-template-columns: 250px 1fr 80px; align-items: center; gap: 14px; }
+.brow .name { font-size: 19px; }
+.brow .name small { color: var(--ink-2); font-family: var(--font-mono); font-size: 14px; margin-left: 6px; }
+.brow .track { height: 22px; background: var(--film-2); }
+.brow .fill { height: 100%; width: calc(var(--p, 0) * var(--v) * 1%); background: #6d8579; }
+.brow.key .fill { background: var(--lamp); }
+.brow.ref .fill { background: transparent; border: 2px dashed var(--ink-2); }
+.brow .val { font-family: var(--font-mono); font-size: 19px; }
+.claude { font-family: var(--font-display); font-weight: 700; font-size: 58px; line-height: 1.05; text-wrap: balance; }
+.claude .z { color: var(--ok); }
+
+/* Notes board, way ahead, end */
+.notes { position: absolute; inset: 150px 80px 80px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; align-items: start; }
+.note-p { background: #e9dfa8; color: var(--paper-ink); padding: 20px 18px; font-size: 22px; line-height: 1.3; box-shadow: 0 10px 24px rgba(0,0,0,.45); min-width: 0; }
+.note-p:nth-child(odd) { transform: rotate(-2deg) translateY(calc((1 - var(--p, 0)) * -60px)); }
+.note-p:nth-child(even) { transform: rotate(2deg) translateY(calc((1 - var(--p, 0)) * -60px)); }
+.note-p { opacity: var(--p, 0); }
+.ahead { position: absolute; left: 80px; top: 40px; width: 640px; display: grid; gap: 12px; }
+.ahead .it { display: grid; grid-template-columns: 44px 1fr; gap: 12px; font-size: 25px; line-height: 1.3; background: rgba(14,21,19,.82); border-radius: 6px; padding: 12px 16px; }
+.ahead .it b { font-family: var(--font-display); font-size: 40px; color: var(--lamp); line-height: 1; }
+.end { position: absolute; inset: 0; padding: 80px 100px; display: grid; align-content: center; gap: 34px; }
+.end .links { display: grid; gap: 14px; font-size: 26px; }
+.end .links span { color: var(--ink-2); font-family: var(--font-mono); font-size: 17px; display: block; }
+.end .credit { font-size: 18px; color: var(--ink-2); }
+
+/* Overlay + player */
+.overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(14,21,19,.45); }
+.overlay[hidden] { display: none !important; }
+.bigplay { display: grid; justify-items: center; gap: 12px; background: none; border: 0; cursor: pointer; }
+.bigplay .circle { width: 96px; height: 96px; border-radius: 50%; background: var(--lamp); display: grid; place-items: center; box-shadow: 0 0 0 10px rgba(240,166,64,.18); }
+.bigplay .circle svg { width: 40px; height: 40px; margin-left: 6px; }
+.bigplay .label { font-family: var(--font-mono); font-size: 15px; letter-spacing: .08em; color: var(--ink); text-transform: uppercase; background: rgba(14,21,19,.7); padding: 2px 8px; border-radius: 4px; }
+.player { display: grid; grid-template-columns: auto 1fr auto auto auto; align-items: center; gap: 12px; }
+.pbtn { background: var(--film-2); border: 1px solid var(--rule); border-radius: 6px; padding: 8px 12px; cursor: pointer; font-family: var(--font-mono); font-size: 13px; white-space: nowrap; }
+.pbtn:hover { border-color: var(--ink-2); }
+.time { font-family: var(--font-mono); font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+#seek { width: 100%; accent-color: var(--lamp); min-width: 0; }
+.chapters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chapters button { background: none; border: 1px solid var(--rule); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.chapters button[aria-current="true"] { border-color: var(--lamp); color: var(--lamp); }
+.note { font-size: 13px; color: var(--ink-2); margin: 0; }
+@media (max-width: 620px) { .player { grid-template-columns: auto 1fr auto; } .time { grid-column: 1 / -1; } }
+</style>
+
+<div class="page">
+  <div class="head">
+    <h1>The Librarian</h1>
+    <p>A short film, about 3½ minutes, no narration. Sound on; fullscreen works best.</p>
+  </div>
+
+  <div class="screen" id="screen">
+    <div class="canvas" id="canvas">
+
+      <!-- 0 Title -->
+      <section class="scene" data-scene="Title">
+        <svg class="set" viewBox="0 0 1280 720"><defs><radialGradient id="g0" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f0a640" stop-opacity=".55"/><stop offset="1" stop-color="#f0a640" stop-opacity="0"/></radialGradient></defs>
+          <circle class="tw" id="t-glow" cx="640" cy="300" r="380" fill="url(#g0)"/></svg>
+        <div class="kin fx" data-at="0.6" data-dur="1.2" style="top:220px; font-size:150px; letter-spacing:.04em">THE LIBRARIAN</div>
+        <div class="kin fx" data-at="2" style="top:400px; font-family:var(--font-body); font-weight:500; font-size:32px">An AI assistant for our after-action reports</div>
+        <div class="kin eyebrow fx" data-at="3" style="top:470px; font-family:var(--font-mono); font-weight:400; font-size:17px">Proof of concept · November 2026 · fictional, unclassified test data</div>
+      </section>
+
+      <!-- 1 Office: the task and the mountain -->
+      <section class="scene" data-scene="The task">
+        <div class="cam" id="cam1"><svg class="set" viewBox="0 0 1280 720" id="office1"></svg></div>
+        <div class="task fx-l" data-at="2.2">TASK · Book two vehicles for Monday's field training.</div>
+        <div class="cap"><span data-at="6.5" data-out="10.5">Every exercise ends with an after-action report.</span></div>
+        <div class="cap"><span data-at="11" data-out="15.5">Hundreds of them. Nobody can read them all.</span></div>
+        <div class="cap"><span data-at="16" data-out="22.5" class="amber">And time is short.</span></div>
+      </section>
+
+      <!-- 2 The trap -->
+      <section class="scene" data-scene="The trap">
+        <div class="cam" id="cam2"><svg class="set" viewBox="0 0 1280 720" id="office2"></svg></div>
+        <div class="aar fx-s" data-at="1.2" style="left:110px; top:90px; width:470px">
+          <div class="meta">AAR · 08 JAN 2024</div>
+          <h3>Vehicle reservations</h3>
+          <p>Book at least <b>two working days</b> ahead at the motor pool.</p>
+          <div class="line"></div><div class="line s"></div>
+          <div class="stamp fx-stamp" data-at="8.2" data-dur=".35" style="left:120px; top:120px">OUTDATED</div>
+        </div>
+        <div class="aar fx-r" data-at="11" style="left:650px; top:70px; width:520px">
+          <div class="meta">AAR · 27 FEB 2026</div>
+          <h3>Squad leader course, training-area phase</h3>
+          <div class="line"></div><div class="line s"></div><div class="line"></div><div class="line s"></div>
+          <p class="hit" data-at="14" data-dur="1.6"><span class="mono">4.3</span> Vehicles only via the intranet portal, at least <b>three working days</b> ahead.</p>
+          <div class="line s"></div>
+        </div>
+        <div class="cap"><span data-at="4" data-out="7.6">Found one. Two working days. Done?</span></div>
+        <div class="cap"><span data-at="9" data-out="13.5" class="warn">The rule had changed.</span></div>
+        <div class="cap"><span data-at="17" data-out="22">The new rule was hidden in section 4.3 of a report about something else.</span></div>
+        <div class="cap"><span data-at="22.5" class="warn">Act on the old one: wasted time at best, a safety risk at worst.</span></div>
+      </section>
+
+      <!-- 3 The librarian arrives -->
+      <section class="scene" data-scene="The librarian">
+        <div class="cam" id="cam3"><svg class="set" viewBox="0 0 1280 720" id="lib3"></svg></div>
+        <div class="virtues">
+          <div class="virtue fx" data-at="9">Finds the newest rule</div>
+          <div class="virtue fx" data-at="10.2">Cites the exact source, word for word</div>
+          <div class="virtue fx" data-at="11.4">Says openly when there is nothing</div>
+          <div class="virtue fx" data-at="12.6">Never leaves our closed network</div>
+        </div>
+        <div class="cap"><span data-at="4.5" data-out="8.5" class="amber">What if every soldier had a librarian?</span></div>
+        <div class="cap"><span data-at="16.5" data-out="20.5">Inside our own network. No internet.</span></div>
+        <div class="cap"><span data-at="21">The librarian finds. The decision stays with the soldier.</span></div>
+      </section>
+
+      <!-- 4 How the librarian works -->
+      <section class="scene" data-scene="How it works">
+        <div class="cam" id="cam4"><svg class="set" viewBox="0 0 1280 720" id="lib4"></svg></div>
+        <div class="bubble fx" data-at="12.5" data-out="23" style="left:120px; top:170px">How early do I book a vehicle?</div>
+        <div class="answer-card fx" data-at="23.5" id="ans4" style="left:150px; top:120px">At least three working days ahead, only via the intranet portal.<sup> [1]</sup><small>[1] Squad leader course, training-area phase · 27 Feb 2026</small></div>
+        <div class="checks" style="left:520px; top:120px">
+          <span class="fx" data-at="26" style="color:var(--ok)">✓ quote found in the report</span>
+          <span class="fx" data-at="26.8" style="color:var(--ok)">✓ title and date added</span>
+          <span class="fx" data-at="27.6" style="color:var(--warn)">⚠ newer rule on the same topic?</span>
+        </div>
+        <div class="cap"><span data-at="1.5" data-out="5.5">Each new report is turned into index cards, once.</span></div>
+        <div class="cap"><span data-at="6" data-out="11.5">Topic, type, context and a word-for-word quote. 2 to 9 cents per report.</span></div>
+        <div class="cap"><span data-at="14.5" data-out="19">The best 40 cards point to the right reports …</span></div>
+        <div class="cap"><span data-at="19.5" data-out="24.5">… and those reports are read in full.</span></div>
+        <div class="cap"><span data-at="25" data-out="30">Every sentence is checked against its source.</span></div>
+        <div class="cap"><span data-at="30.5" class="amber">About 20 seconds and 3 cents per question.</span></div>
+      </section>
+
+      <!-- 5 Demo on screen -->
+      <section class="scene" data-scene="Demo">
+        <div class="cam" id="cam5">
+          <div class="monitor">
+            <div class="bar"><i></i><i></i><i></i>&nbsp; AAR assistant · recorded answers, translated from German · fictional reports</div>
+            <div class="chat">
+              <div class="ex" data-at="0" data-out="16">
+                <div class="bubble-q fx" data-at="0.6"><span class="type" data-at="0.8" data-dur="2.4">How early do I have to book a vehicle, and what does it cost?</span></div>
+                <div class="searching fx" data-at="3.6" data-out="5.8">Searching 58 reports …</div>
+                <div class="bubble-a fx" data-at="5.8"><span class="type" data-at="6" data-dur="5">Vehicles must be requested at least three working days before departure, only through the vehicle portal on the intranet. Telephone requests are no longer accepted.</span><sup class="fx" data-at="11.1"> [1]</sup> <span class="type" data-at="11.3" data-dur="1.8">The reports contain no information on the cost.</span></div>
+                <div class="src fx" data-at="12">[1] "Squad leader course, training-area phase" · 27 Feb 2026</div>
+                <div class="chips"><span class="chip ok fx" data-at="13">✓ newest rule</span><span class="chip ok fx" data-at="13.6">✓ exact source</span><span class="chip ok fx" data-at="14.2">✓ gap stated openly</span></div>
+              </div>
+              <div class="ex" data-at="16.4">
+                <div class="bubble-q fx" data-at="16.6"><span class="type" data-at="16.8" data-dur="1.8">How do I get a projector for my seminar?</span></div>
+                <div class="bubble-a fx" data-at="19.4"><span class="type" data-at="19.6" data-dur="2.6">Projectors are booked together with the seminar room in the room calendar.</span><sup class="fx" data-at="22.3"> [1]</sup></div>
+                <div class="warnbox fx-s" data-at="23.2"><b>⚠ Possibly outdated.</b> A newer report on this topic exists: "Classroom technology, summer 2026" · 6 Oct 2026</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cap"><span data-at="25" class="amber">When the assistant slips, the program warns. Checking the source takes seconds.</span></div>
+      </section>
+
+      <!-- 6 Results -->
+      <section class="scene" data-scene="Results">
+        <div class="part" data-at="0" data-out="10">
+          <div class="eyebrow fx" data-at="0.3">Tested with 58 fictional reports · 34 questions · each asked 3 times</div>
+          <div class="stats">
+            <div class="stat fx" data-at="0.8"><div class="num"><span class="count" data-at="1" data-dur="1.6" data-to="95">95</span>%</div><span>of answers free of critical errors (leading cloud model)</span></div>
+            <div class="stat fx" data-at="2.6"><div class="num"><span class="count" data-at="2.8" data-dur=".8" data-to="0">0</span></div><span>connections to the outside in the offline test</span></div>
+            <div class="stat fx" data-at="4.4"><div class="num">≈<span class="count" data-at="4.6" data-dur="1.2" data-to="20">20</span>s</div><span>per question, about 3 cents, for any collection size</span></div>
+          </div>
+        </div>
+        <div class="part" data-at="10.5" data-out="23.5">
+          <div class="eyebrow fx" data-at="10.7">Freely available models, as they could run on our own server</div>
+          <div class="bars">
+            <div class="brow fx" data-at="11"><div class="name">4 billion<small>laptop</small></div><div class="track"><div class="fill" data-at="11.3" data-dur="1.2" style="--v:59"></div></div><div class="val">59 %</div></div>
+            <div class="brow fx" data-at="11.6"><div class="name">27 billion<small>1 card</small></div><div class="track"><div class="fill" data-at="11.9" data-dur="1.2" style="--v:30"></div></div><div class="val">30 %</div></div>
+            <div class="brow key fx" data-at="12.2"><div class="name">120 billion<small>1 card</small></div><div class="track"><div class="fill" data-at="12.5" data-dur="1.2" style="--v:13"></div></div><div class="val">13 %</div></div>
+            <div class="brow fx" data-at="12.8"><div class="name">400 billion<small>8 cards</small></div><div class="track"><div class="fill" data-at="13.1" data-dur="1.2" style="--v:11"></div></div><div class="val">11 %</div></div>
+            <div class="brow ref fx" data-at="13.4"><div class="name">Cloud reference<small>Gemini</small></div><div class="track"><div class="fill" data-at="13.7" data-dur="1" style="--v:5"></div></div><div class="val">5 %</div></div>
+          </div>
+          <div class="muted fx" data-at="11" style="font-size:17px">Share of unusable answers (wrong or no answer)</div>
+          <div class="gpus">
+            <div class="gpu-col key fx" data-at="15.5"><div class="gpu-row"><div class="gpu"></div></div><div class="big">13 %</div><div class="lbl">one graphics card, about <b>16,000 USD</b></div></div>
+            <div class="gpu-col fx" data-at="17.5"><div class="gpu-row" id="gpu8"></div><div class="big">11 %</div><div class="lbl">eight cards, <b>8× the price</b></div></div>
+          </div>
+        </div>
+        <div class="part" data-at="24">
+          <div class="eyebrow fx" data-at="24.2">Follow-up test</div>
+          <div class="claude fx" data-at="24.8">A stronger cloud model (Claude) made <span class="z">0 critical errors</span> in 102 answers.</div>
+          <div class="fx muted" data-at="27.5" style="font-size:25px; max-width:900px">Cloud only, so not an option for our network today. With such a model, the remaining limit is finding the right reports.</div>
+        </div>
+      </section>
+
+      <!-- 7 Limits -->
+      <section class="scene" data-scene="Limits">
+        <div class="kin fx" data-at="0.3" style="top:64px; font-size:60px">What this does not show yet</div>
+        <div class="notes">
+          <div class="note-p" data-at="1.2">Real reports are longer and messier than these fictional ones.</div>
+          <div class="note-p" data-at="2.4">Grading was AI-assisted against fixed criteria, with spot checks.</div>
+          <div class="note-p" data-at="3.6">Open models ran at a provider, not on our own server.</div>
+          <div class="note-p" data-at="4.8">Many users at once and access rights are not tested.</div>
+        </div>
+      </section>
+
+      <!-- 8 Way ahead -->
+      <section class="scene" data-scene="Way ahead">
+        <div class="cam" id="cam8"><svg class="set" viewBox="0 0 1280 720" id="lib8"></svg></div>
+        <div class="ahead">
+          <div class="it fx-l" data-at="1"><b>1</b><span>Endorse an AI-supported report database on our own hardware, in our closed network.</span></div>
+          <div class="it fx-l" data-at="3.5"><b>2</b><span>Pilot it with real, unclassified reports and one 120-billion-class model.</span></div>
+          <div class="it fx-l" data-at="6"><b>3</b><span>Make sources and warnings mandatory in any system we adopt.</span></div>
+        </div>
+        <div class="cap"><span data-at="13" class="amber" style="font-family:var(--font-display); font-weight:700; font-size:56px">The librarian finds. The soldier decides.</span></div>
+      </section>
+
+      <!-- 9 End -->
+      <section class="scene" data-scene="Links">
+        <div class="end">
+          <div class="fx" data-at="0.3" style="font-family:var(--font-display); font-weight:700; font-size:72px; line-height:1">The Librarian</div>
+          <div class="links">
+            <div class="fx" data-at="1"><span>RECORDED DEMO</span><a href="https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB" target="_blank" rel="noopener">claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB</a></div>
+            <div class="fx" data-at="1.6"><span>PROGRAM, TEST REPORTS AND ALL RESULTS</span><a href="https://github.com/Julien0049/AI-database" target="_blank" rel="noopener">github.com/Julien0049/AI-database</a></div>
+          </div>
+          <div class="credit fx" data-at="2.6">All reports in this film are fictional and unclassified. Characters are illustrations. Music generated in the browser.<br>Drafted by Claude (Anthropic), based on the direction of Julien.</div>
+        </div>
+      </section>
+
+    </div>
+    <div class="overlay" id="overlay">
+      <button class="bigplay" id="bigplay" type="button" aria-label="Play film">
+        <span class="circle"><svg viewBox="0 0 24 24" fill="#0e1513"><path d="M6 4l14 8-14 8z"/></svg></span>
+        <span class="label" id="bigplay-label">Play film</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="player">
+    <button class="pbtn" id="play" type="button">▶ Play</button>
+    <input type="range" id="seek" min="0" max="220" step="0.1" value="0" aria-label="Position in film">
+    <span class="time" id="time">0:00</span>
+    <button class="pbtn" id="mute" type="button" aria-pressed="false">Sound on</button>
+    <button class="pbtn" id="fs" type="button">Fullscreen</button>
+  </div>
+  <div class="chapters" id="chapters" aria-label="Chapters"></div>
+  <p class="note">Space pauses. The film runs in the browser; nothing to download.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  // ---------- drawing helpers (flat illustration) ----------
+  var SKIN = "#d9a47e", OLIVE = "#5b6a44", OLIVE2 = "#4b5a3a", OLIVE3 = "#53613d";
+
+  function soldier(id) {
+    return '<g id="' + id + '" class="tw base">' +
+      '<g class="legs"><rect x="66" y="262" width="30" height="118" rx="10" fill="' + OLIVE2 + '"/><rect x="104" y="262" width="30" height="118" rx="10" fill="' + OLIVE2 + '"/>' +
+      '<rect x="60" y="372" width="40" height="22" rx="6" fill="#2b2a26"/><rect x="100" y="372" width="40" height="22" rx="6" fill="#2b2a26"/></g>' +
+      '<g class="tw arm" id="' + id + '-aL"><rect x="30" y="148" width="26" height="100" rx="13" fill="' + OLIVE3 + '"/><circle cx="43" cy="250" r="12" fill="' + SKIN + '"/></g>' +
+      '<rect x="52" y="140" width="96" height="132" rx="26" fill="' + OLIVE + '"/>' +
+      '<path d="M84 142 L100 166 L116 142" fill="none" stroke="#3d4a2d" stroke-width="5"/>' +
+      '<rect x="110" y="176" width="28" height="8" rx="2" fill="#3d4a2d"/><rect x="56" y="246" width="88" height="10" fill="#3d4a2d"/>' +
+      '<g class="tw arm" id="' + id + '-aR"><rect x="144" y="148" width="26" height="100" rx="13" fill="' + OLIVE3 + '"/><circle cx="157" cy="250" r="12" fill="' + SKIN + '"/></g>' +
+      '<g class="tw headg" id="' + id + '-h">' +
+      '<rect x="90" y="124" width="20" height="20" fill="' + SKIN + '"/>' +
+      '<circle cx="100" cy="96" r="38" fill="' + SKIN + '"/>' +
+      '<path d="M60 90 Q100 38 140 90 Z" fill="' + OLIVE2 + '"/><rect x="56" y="84" width="100" height="11" rx="5" fill="#3d4a2d"/>' +
+      '<circle cx="86" cy="104" r="4" fill="#1d211e"/><circle cx="114" cy="104" r="4" fill="#1d211e"/>' +
+      '<g class="tw" id="' + id + '-calm"><path d="M88 120 Q100 128 112 120" fill="none" stroke="#7a3d2a" stroke-width="3" stroke-linecap="round"/></g>' +
+      '<g class="tw" id="' + id + '-worry" style="opacity:0"><path d="M88 125 Q100 117 112 125" fill="none" stroke="#7a3d2a" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M78 94 L92 98 M108 98 L122 94" stroke="#1d211e" stroke-width="3" stroke-linecap="round"/></g>' +
+      '</g></g>';
+  }
+  function librarian(id) {
+    return '<g id="' + id + '" class="tw base">' +
+      '<rect x="68" y="282" width="28" height="112" rx="10" fill="#2f2f3a"/><rect x="104" y="282" width="28" height="112" rx="10" fill="#2f2f3a"/>' +
+      '<rect x="62" y="386" width="38" height="16" rx="6" fill="#1f1d1b"/><rect x="100" y="386" width="38" height="16" rx="6" fill="#1f1d1b"/>' +
+      '<g class="tw arm" id="' + id + '-aL"><rect x="28" y="150" width="26" height="104" rx="13" fill="#7a3434"/><circle cx="41" cy="256" r="12" fill="' + SKIN + '"/></g>' +
+      '<rect x="50" y="144" width="100" height="150" rx="28" fill="#8a3f3f"/>' +
+      '<path d="M82 146 L100 186 L118 146 Z" fill="#e8e2d2"/><circle cx="100" cy="206" r="4" fill="#5b2626"/><circle cx="100" cy="230" r="4" fill="#5b2626"/><circle cx="100" cy="254" r="4" fill="#5b2626"/>' +
+      '<g class="tw arm" id="' + id + '-aR"><rect x="146" y="150" width="26" height="104" rx="13" fill="#7a3434"/><circle cx="159" cy="256" r="12" fill="' + SKIN + '"/>' +
+      '<g class="tw" id="' + id + '-lamp"><line x1="159" y1="262" x2="159" y2="282" stroke="#c9a15e" stroke-width="3"/><rect x="146" y="282" width="26" height="34" rx="5" fill="#c9a15e"/><rect x="151" y="287" width="16" height="24" rx="3" fill="#ffd58a"/></g></g>' +
+      '<g class="tw headg" id="' + id + '-h">' +
+      '<rect x="90" y="122" width="20" height="24" fill="' + SKIN + '"/>' +
+      '<circle cx="100" cy="92" r="44" fill="#b9b6ae"/><circle cx="100" cy="102" r="36" fill="' + SKIN + '"/>' +
+      '<path d="M62 86 Q100 46 138 86 Q118 70 100 72 Q80 70 62 86 Z" fill="#cfccc4"/>' +
+      '<circle cx="86" cy="104" r="10" fill="none" stroke="#1d211e" stroke-width="3"/><circle cx="114" cy="104" r="10" fill="none" stroke="#1d211e" stroke-width="3"/><line x1="96" y1="104" x2="104" y2="104" stroke="#1d211e" stroke-width="3"/>' +
+      '<circle cx="86" cy="104" r="3" fill="#1d211e"/><circle cx="114" cy="104" r="3" fill="#1d211e"/>' +
+      '<path d="M88 122 Q100 130 112 122" fill="none" stroke="#7a3d2a" stroke-width="3" stroke-linecap="round"/>' +
+      '</g></g>';
+  }
+  function report(x, y, w, h, id, cls) {
+    var s = '<g ' + (id ? 'id="' + id + '" ' : '') + 'class="tw ' + (cls || "") + '"><rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="3" fill="#ece7da" stroke="#c8bfa9"/>';
+    for (var i = 0; i < Math.floor((h - 12) / 10); i++) s += '<rect x="' + (x + 8) + '" y="' + (y + 8 + i * 10) + '" width="' + (w - 16 - (i % 3) * 14) + '" height="4" rx="2" fill="#cfc6b2"/>';
+    return s + '</g>';
+  }
+  function office(withPile, prefix) {
+    var s = '<defs><radialGradient id="' + prefix + 'lamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd58a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs>';
+    s += '<rect width="1280" height="720" fill="#1a2521"/><rect y="600" width="1280" height="120" fill="#121a17"/>';
+    s += '<rect x="900" y="90" width="260" height="190" fill="#0d1a24" stroke="#2c3a35" stroke-width="10"/><line x1="1030" y1="90" x2="1030" y2="280" stroke="#2c3a35" stroke-width="6"/><circle cx="1100" cy="140" r="22" fill="#d9d4c4" opacity=".8"/>';
+    s += '<g transform="translate(160 160)"><circle cx="60" cy="60" r="56" fill="#e9e4d6" stroke="#2c3a35" stroke-width="8"/>' +
+      '<rect class="tw hand-clock" id="' + prefix + 'hh" x="57" y="28" width="6" height="32" rx="3" fill="#1d211e"/><rect class="tw hand-clock" id="' + prefix + 'mh" x="58" y="14" width="4" height="46" rx="2" fill="#1d211e"/><circle cx="60" cy="60" r="5" fill="#1d211e"/></g>';
+    s += '<circle cx="560" cy="380" r="200" fill="url(#' + prefix + 'lamp)"/>';
+    s += '<g transform="translate(540 252)">' + soldier(prefix + "sol") + '</g>';
+    s += '<rect x="380" y="470" width="520" height="22" rx="4" fill="#7a5638"/><rect x="400" y="492" width="480" height="108" fill="#5f432c"/>';
+    s += '<rect x="430" y="388" width="150" height="86" rx="6" fill="#2b302d"/><rect x="440" y="398" width="130" height="64" rx="3" fill="#20403a"/><rect x="495" y="474" width="40" height="8" fill="#2b302d"/>';
+    s += '<g id="' + prefix + 'paper" class="tw">' + report(600, 452, 90, 20, "") + '</g>';
+    if (withPile) {
+      s += '<g id="' + prefix + 'pile">';
+      for (var i = 0; i < 16; i++) s += report(730 + (i % 2) * 6, 448 - i * 14, 130, 14, prefix + "r" + i);
+      s += '</g>';
+      s += '<g id="' + prefix + 'floor">';
+      for (var j = 0; j < 10; j++) s += report(920 + (j % 3) * 4, 586 - j * 12, 120, 12, prefix + "f" + j);
+      s += '</g>';
+    }
+    return s;
+  }
+  function library(prefix, withSoldier, withCabinet) {
+    var s = '<defs><radialGradient id="' + prefix + 'glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd58a" stop-opacity=".6"/><stop offset="1" stop-color="#ffd58a" stop-opacity="0"/></radialGradient></defs>';
+    s += '<rect x="-200" y="-400" width="1680" height="1120" fill="#18211e"/>';
+    var cols = ["#6b4f3a", "#4f5d4a", "#7a3f3a", "#3f4f5a", "#8a7a5a", "#5a4a3a"];
+    for (var r = 0; r < 4; r++) {
+      s += '<rect x="0" y="' + (150 + r * 110) + '" width="1280" height="10" fill="#3a2a1e"/>';
+      for (var b = 0; b < 46; b++) {
+        var h = 70 + ((b * 7 + r * 5) % 24);
+        s += '<rect x="' + (10 + b * 27.5) + '" y="' + (150 + r * 110 - h) + '" width="22" height="' + h + '" fill="' + cols[(b + r) % cols.length] + '" opacity=".55"/>';
+      }
+    }
+    s += '<rect y="600" width="1280" height="120" fill="#101714"/>';
+    s += '<rect width="1280" height="720" fill="#0e1513" opacity=".45"/>';
+    s += '<circle class="tw" id="' + prefix + 'halo" cx="880" cy="380" r="330" fill="url(#' + prefix + 'glow)"/>';
+    if (withCabinet) {
+      s += '<g id="' + prefix + 'cab"><rect x="980" y="380" width="220" height="220" rx="6" fill="#6b4b33"/>';
+      for (var d = 0; d < 3; d++) {
+        s += '<g class="tw" id="' + prefix + 'drw' + d + '"><rect x="994" y="' + (394 + d * 68) + '" width="192" height="58" rx="4" fill="#7d593c"/><rect x="1068" y="' + (408 + d * 68) + '" width="44" height="14" rx="2" fill="#ece7da"/><path d="M1076 ' + (432 + d * 68) + ' q14 10 28 0" stroke="#c9a15e" stroke-width="4" fill="none"/></g>';
+      }
+      s += '</g>';
+      s += '<g id="' + prefix + 'riffle">';
+      for (var c = 0; c < 9; c++) s += '<rect class="tw" id="' + prefix + 'rc' + c + '" x="' + (1004 + c * 19) + '" y="372" width="15" height="40" rx="2" fill="#ece7da" stroke="#f0a640" stroke-width="2" style="opacity:0"/>';
+      s += '</g>';
+      s += '<rect x="540" y="500" width="380" height="18" rx="4" fill="#7a5638"/><rect x="560" y="518" width="20" height="82" fill="#5f432c"/><rect x="880" y="518" width="20" height="82" fill="#5f432c"/>';
+    }
+    if (withSoldier) s += '<g transform="translate(150 210)">' + soldier(prefix + "sol") + '</g>';
+    s += '<g transform="translate(760 196)">' + librarian(prefix + "lib") + '</g>';
+    return s;
+  }
+
+  document.getElementById("office1").innerHTML = office(true, "o1");
+  document.getElementById("office2").innerHTML = office(true, "o2");
+  document.getElementById("lib3").innerHTML = library("l3", true, false) + '<rect class="tw" id="l3net" x="24" y="24" width="1232" height="672" rx="18" fill="none" stroke="#7fcf9a" stroke-width="4" stroke-dasharray="18 12" style="opacity:0"/>' + '<g class="tw" id="l3lock" style="opacity:0"><rect x="1150" y="44" width="76" height="34" rx="6" fill="#7fcf9a"/><text x="1188" y="67" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="15" fill="#0e1513">CLOSED</text></g>';
+  var l4 = library("l4", true, true);
+  l4 += '<g class="tw" id="l4doc">' + report(600, 420, 110, 76, "") + '</g>';
+  var cardTxt = ["TOPIC", "TYPE", "CONTEXT", "QUOTE"];
+  for (var ci = 0; ci < 4; ci++) l4 += '<g class="tw" id="l4c' + ci + '" style="opacity:0"><rect x="' + (560 + ci * 96) + '" y="330" width="86" height="56" rx="3" fill="#ece7da"/><rect x="' + (560 + ci * 96) + '" y="330" width="86" height="8" fill="#f0a640"/><text x="' + (566 + ci * 96) + '" y="360" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5f5e57">' + cardTxt[ci] + '</text><rect x="' + (566 + ci * 96) + '" y="368" width="60" height="4" fill="#cfc6b2"/></g>';
+  for (var fr = 0; fr < 3; fr++) l4 += '<g class="tw" id="l4full' + fr + '" style="opacity:0">' + report(600 + fr * 18, 400 - fr * 16, 120, 96, "") + '</g>';
+  document.getElementById("lib4").innerHTML = l4;
+  document.getElementById("lib8").innerHTML = library("l8", true, false);
+  var g8 = document.getElementById("gpu8");
+  for (var gi = 0; gi < 8; gi++) { var gd = document.createElement("div"); gd.className = "gpu"; g8.appendChild(gd); }
+
+  // ---------- timeline ----------
+  var DUR = [8, 24, 28, 25, 35, 29, 33, 10, 18, 10];
+  var MOOD = ["intro", "tension", "tension", "lift", "drive", "drive", "drive", "calm", "resolve", "resolve"];
+  var scenes = Array.prototype.slice.call(document.querySelectorAll(".scene"));
+  var starts = [], acc = 0;
+  DUR.forEach(function (d) { starts.push(acc); acc += d; });
+  var TOTAL = acc, FADE = 0.6;
+  document.getElementById("seek").max = String(TOTAL);
+
+  // keyframe tweens on SVG/HTML elements: TW[scene] = [{el, kf:[{t,x,y,s,r,o}]}]
+  var TW = scenes.map(function () { return []; });
+  function tw(i, id, kf) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var prev = { x: 0, y: 0, s: 1, r: 0, o: 1 };
+    var full = kf.map(function (k) {
+      var o = { t: k.t };
+      ["x", "y", "s", "r", "o"].forEach(function (p) { o[p] = (p in k) ? k[p] : prev[p]; });
+      prev = o; return o;
+    });
+    TW[i].push({ el: el, kf: full });
+  }
+  function eio(x) { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  function eout(x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); }
+  function walk(t0, t1, x0, x1, y) {
+    var k = [], steps = Math.round((t1 - t0) / 0.25);
+    for (var i = 0; i <= steps; i++) k.push({ t: t0 + i * (t1 - t0) / steps, x: x0 + (x1 - x0) * i / steps, y: (y || 0) + (i % 2 ? -8 : 0) });
+    return k;
+  }
+
+  // Scene 0
+  tw(0, "t-glow", [{ t: 0, s: .4, o: 0 }, { t: 2.5, s: 1, o: 1 }]);
+  // Scene 1: office
+  tw(1, "o1paper", [{ t: 0, x: -700, o: 0 }, { t: 1, x: -700, o: 1 }, { t: 2, x: 0 }]);
+  for (var i = 0; i < 16; i++) tw(1, "o1r" + i, [{ t: 0, y: -620, o: 0 }, { t: 6 + i * 0.32, y: -620, o: 1 }, { t: 6.5 + i * 0.32, y: 0 }]);
+  for (var j = 0; j < 10; j++) tw(1, "o1f" + j, [{ t: 0, y: -720, o: 0 }, { t: 11 + j * 0.3, y: -720, o: 1 }, { t: 11.5 + j * 0.3, y: 0 }]);
+  tw(1, "o1sol-h", [{ t: 0, r: 0 }, { t: 6, r: 0 }, { t: 7, r: 10 }, { t: 12, r: 10 }, { t: 13, r: -4 }]);
+  tw(1, "o1sol-calm", [{ t: 0, o: 1 }, { t: 11.5, o: 1 }, { t: 12, o: 0 }]);
+  tw(1, "o1sol-worry", [{ t: 0, o: 0 }, { t: 11.5, o: 0 }, { t: 12, o: 1 }]);
+  tw(1, "o1sol-aR", [{ t: 0, r: 0 }, { t: 12.5, r: 0 }, { t: 13.5, r: -158 }, { t: 22, r: -158 }]);
+  tw(1, "o1sol-aL", [{ t: 0, r: 0 }, { t: 12.8, r: 0 }, { t: 13.8, r: 158 }]);
+  tw(1, "o1hh", [{ t: 0, r: 0 }, { t: 16, r: 0 }, { t: 22, r: 360 }]);
+  tw(1, "o1mh", [{ t: 0, r: 0 }, { t: 16, r: 0 }, { t: 22, r: 2160 }]);
+  tw(1, "cam1", [{ t: 0, s: 1.35, x: 120, y: 60 }, { t: 3.5, s: 1, x: 0, y: 0 }, { t: 16, s: 1 }, { t: 23, s: 1.08, x: 30 }]);
+  // Scene 2: the trap
+  for (var a = 0; a < 16; a++) tw(2, "o2r" + a, [{ t: 0, o: 1 }]);
+  tw(2, "cam2", [{ t: 0, s: 1.05 }, { t: 28, s: 1.15, x: -30 }]);
+  tw(2, "o2r15", [{ t: 0, x: 0, y: 0, o: 1 }, { t: .6, x: 0, y: 0 }, { t: 1.2, x: -260, y: -160, o: 0 }]);
+  tw(2, "o2sol-calm", [{ t: 0, o: 1 }, { t: 8, o: 1 }, { t: 8.3, o: 0 }]);
+  tw(2, "o2sol-worry", [{ t: 0, o: 0 }, { t: 8, o: 0 }, { t: 8.3, o: 1 }]);
+  tw(2, "o2sol-aR", [{ t: 0, r: 0 }, { t: 3.5, r: 0 }, { t: 4.3, r: -120 }, { t: 7.6, r: -120 }, { t: 8.4, r: 0 }]);
+  tw(2, "o2sol-h", [{ t: 0, r: -6 }, { t: 9, r: -6 }, { t: 10, r: 8 }, { t: 18, r: 8 }, { t: 19, r: -10 }, { t: 20.5, r: 10 }, { t: 22, r: 0 }]);
+  // Scene 3: librarian arrives
+  tw(3, "l3lib", walk(0.8, 4.2, 560, 0));
+  tw(3, "l3halo", [{ t: 0, x: 560, o: 0, s: .6 }, { t: 0.8, x: 560, o: .7 }, { t: 4.2, x: 0, o: 1, s: 1 }, { t: 6, s: 1.15 }]);
+  tw(3, "l3lib-aR", [{ t: 0, r: 0 }, { t: 5, r: 0 }, { t: 6, r: -50 }, { t: 9, r: -50 }, { t: 10, r: 0 }]);
+  tw(3, "l3lib-lamp", [{ t: 0, r: 0 }, { t: 5, r: 0 }, { t: 6, r: 50 }, { t: 9, r: 50 }, { t: 10, r: 0 }]);
+  tw(3, "l3sol-h", [{ t: 0, r: 0 }, { t: 2, r: 0 }, { t: 3, r: 12 }]);
+  tw(3, "l3sol-calm", [{ t: 0, o: 0 }, { t: 6, o: 0 }, { t: 6.5, o: 1 }]);
+  tw(3, "l3sol-worry", [{ t: 0, o: 1 }, { t: 6, o: 1 }, { t: 6.5, o: 0 }]);
+  tw(3, "l3net", [{ t: 0, o: 0 }, { t: 15.5, o: 0 }, { t: 16.5, o: 1 }]);
+  tw(3, "l3lock", [{ t: 0, o: 0, s: .5 }, { t: 16.5, o: 0, s: .5 }, { t: 17.2, o: 1, s: 1 }]);
+  tw(3, "cam3", [{ t: 0, s: 1.1, x: -60 }, { t: 6, s: 1, x: 0 }, { t: 20, s: 1 }, { t: 25, s: 1.06, x: 20 }]);
+  // Scene 4: how it works
+  tw(4, "l4doc", [{ t: 0, y: -400, o: 0 }, { t: 0.5, y: -400, o: 1 }, { t: 1.2, y: 0 }, { t: 3, y: 0, o: 1 }, { t: 3.6, o: 0 }]);
+  for (var c4 = 0; c4 < 4; c4++) tw(4, "l4c" + c4, [{ t: 0, o: 0, x: 60 - c4 * 96, y: 90 }, { t: 3 + c4 * .25, o: 0, x: 60 - c4 * 96, y: 90 }, { t: 3.6 + c4 * .25, o: 1, x: 0, y: 0 }, { t: 8.5 + c4 * .2, o: 1, x: 0, y: 0, s: 1 }, { t: 9.6 + c4 * .2, x: 470 - c4 * 96, y: 70, s: .4, o: 0 }]);
+  tw(4, "l4drw0", [{ t: 0, x: 0 }, { t: 8, x: 0 }, { t: 8.6, x: -40 }, { t: 10.5, x: -40 }, { t: 11, x: 0 }, { t: 14, x: 0 }, { t: 14.5, x: -60 }, { t: 18.5, x: -60 }, { t: 19, x: 0 }]);
+  for (var rc = 0; rc < 9; rc++) {
+    var kf = [{ t: 0, o: 0, y: 0 }, { t: 14.4, o: 0, y: 0 }, { t: 14.6, o: 1, y: 0 }];
+    for (var q = 0; q < 8; q++) kf.push({ t: 14.8 + q * .4 + rc * .045, y: (q % 2 ? 0 : -26) });
+    kf.push({ t: 18.4, o: rc % 3 === 1 ? 1 : 0, y: rc % 3 === 1 ? -70 : 0 });
+    kf.push({ t: 19.4, o: 0, y: -70 });
+    tw(4, "l4rc" + rc, kf);
+  }
+  for (var f4 = 0; f4 < 3; f4++) tw(4, "l4full" + f4, [{ t: 0, o: 0, y: -200 }, { t: 19.4 + f4 * .3, o: 0, y: -200 }, { t: 20 + f4 * .3, o: 1, y: 0 }, { t: 23, o: 1 }, { t: 23.6, o: 0 }]);
+  tw(4, "l4lib", [{ t: 0, x: 0 }, { t: 13, x: 0 }, { t: 13.6, x: 80 }, { t: 19, x: 80 }, { t: 19.6, x: -40 }, { t: 22.5, x: -40 }, { t: 23.5, x: -260 }, { t: 27, x: -260 }]);
+  tw(4, "l4lib-aR", [{ t: 0, r: 0 }, { t: 14.4, r: 0 }, { t: 15, r: -40 }, { t: 18.6, r: -40 }, { t: 19.2, r: 0 }]);
+  tw(4, "l4lib-aL", [{ t: 0, r: 0 }, { t: 23.2, r: 0 }, { t: 24, r: 70 }, { t: 26, r: 70 }, { t: 26.8, r: 0 }]);
+  tw(4, "l4sol-worry", [{ t: 0, o: 0 }]);
+  tw(4, "l4sol-calm", [{ t: 0, o: 1 }]);
+  tw(4, "l4sol-aR", [{ t: 0, r: 0 }, { t: 12.2, r: 0 }, { t: 12.8, r: -60 }, { t: 14.5, r: -60 }, { t: 15.2, r: 0 }, { t: 24, r: 0 }, { t: 24.8, r: -90 }]);
+  tw(4, "cam4", [{ t: 0, s: 1.25, x: -120, y: 40 }, { t: 11, s: 1.25, x: -120, y: 40 }, { t: 12.5, s: 1, x: 0, y: 0 }]);
+  // Scene 5: zoom into monitor
+  tw(5, "cam5", [{ t: 0, s: .55, y: 40 }, { t: 1.4, s: 1, y: 0 }, { t: 28, s: 1.02 }]);
+  // Scene 8: finale
+  tw(8, "l8sol", [{ t: 0, x: 0 }, { t: 14, x: 0 }].concat(walk(14.2, 17.5, 0, -480, 0)));
+  tw(8, "l8sol-calm", [{ t: 0, o: 1 }]);
+  tw(8, "l8sol-worry", [{ t: 0, o: 0 }]);
+  tw(8, "l8sol-aR", [{ t: 0, r: 0 }, { t: 9.5, r: 0 }, { t: 10.2, r: -140 }, { t: 12.4, r: -140 }, { t: 13, r: 0 }]);
+  tw(8, "l8lib-h", [{ t: 0, r: 0 }, { t: 10.2, r: 0 }, { t: 10.6, r: 8 }, { t: 11, r: 0 }, { t: 11.4, r: 8 }, { t: 11.8, r: 0 }]);
+  tw(8, "cam8", [{ t: 0, y: 170 }]);
+  tw(8, "l8halo", [{ t: 0, o: 1 }, { t: 15, o: 1 }, { t: 18, o: .5, s: .8 }]);
+  tw(8, "l8lib-aR", [{ t: 0, r: -40 }]);
+  tw(8, "l8lib-lamp", [{ t: 0, r: 40 }]);
+
+  // HTML elements with data-at
+  var items = scenes.map(function (sc) {
+    return Array.prototype.slice.call(sc.querySelectorAll("[data-at]")).map(function (el) {
+      var o = { el: el, at: parseFloat(el.dataset.at), dur: parseFloat(el.dataset.dur || "0.7"),
+        out: el.dataset.out ? parseFloat(el.dataset.out) : null };
+      if (el.classList.contains("type")) { o.full = el.textContent; o.type = true; }
+      if (el.classList.contains("count")) { o.to = parseFloat(el.dataset.to); o.count = true; }
+      if (el.classList.contains("ex") || el.classList.contains("part")) { o.block = true; o.dur = 0.5; }
+      return o;
+    });
+  });
+
+  function applyTween(tn, lt) {
+    var k = tn.kf, v;
+    if (lt <= k[0].t) v = k[0];
+    else if (lt >= k[k.length - 1].t) v = k[k.length - 1];
+    else {
+      for (var i = 0; i < k.length - 1; i++) {
+        if (lt >= k[i].t && lt < k[i + 1].t) {
+          var a = k[i], b = k[i + 1], e = eio((lt - a.t) / (b.t - a.t));
+          v = { x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, s: a.s + (b.s - a.s) * e, r: a.r + (b.r - a.r) * e, o: a.o + (b.o - a.o) * e };
+          break;
+        }
+      }
+    }
+    tn.el.style.transform = "translate(" + v.x.toFixed(1) + "px," + v.y.toFixed(1) + "px) rotate(" + v.r.toFixed(1) + "deg) scale(" + v.s.toFixed(3) + ")";
+    tn.el.style.opacity = v.o.toFixed(3);
+  }
+
+  var t = 3.4, playing = false, t0 = 0, perf0 = 0, ended = false, started = false;
+  var canvas = document.getElementById("canvas"), screen = document.getElementById("screen");
+  var seek = document.getElementById("seek"), timeEl = document.getElementById("time");
+  var playBtn = document.getElementById("play"), overlay = document.getElementById("overlay");
+  var chapters = document.getElementById("chapters");
+  scenes.forEach(function (sc, i) {
+    var b = document.createElement("button");
+    b.type = "button"; b.textContent = sc.dataset.scene;
+    b.addEventListener("click", function () { jump(starts[i] + 0.01); });
+    chapters.appendChild(b);
+  });
+  var chapterBtns = chapters.querySelectorAll("button");
+  function fmt(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+  document.getElementById("bigplay-label").textContent = "Play film · " + fmt(TOTAL);
+
+  function render() {
+    var cur = 0;
+    for (var i = 0; i < scenes.length; i++) if (t >= starts[i]) cur = i;
+    scenes.forEach(function (sc, i) {
+      var lt = t - starts[i], d = DUR[i], op = 0;
+      if (lt > -FADE && lt < d + FADE) op = Math.min(1, (lt + FADE) / FADE, (d + FADE - lt) / FADE);
+      if (i === 0 && lt >= 0 && lt < FADE) op = 1;
+      if (i === scenes.length - 1 && lt >= d) op = 1;
+      op = Math.max(0, Math.min(1, op));
+      sc.style.opacity = op;
+      sc.style.visibility = op > 0 ? "visible" : "hidden";
+      if (op === 0) return;
+      TW[i].forEach(function (tn) { applyTween(tn, lt); });
+      items[i].forEach(function (o) {
+        var p = eout((lt - o.at) / o.dur);
+        if (o.out !== null) p *= 1 - eout((lt - o.out) / 0.5);
+        if (o.block) { o.el.style.opacity = p; o.el.style.visibility = p > 0 ? "visible" : "hidden"; return; }
+        o.el.style.setProperty("--p", p.toFixed(3));
+        if (o.type) {
+          var qq = Math.max(0, Math.min(1, (lt - o.at) / o.dur)), n = Math.round(o.full.length * qq);
+          if (o.el.textContent.length !== n) o.el.textContent = o.full.slice(0, n);
+        }
+        if (o.count) o.el.textContent = String(Math.round(o.to * p));
+      });
+    });
+    seek.value = t.toFixed(1);
+    timeEl.textContent = fmt(t) + " / " + fmt(TOTAL);
+    chapterBtns.forEach(function (b, i) { b.setAttribute("aria-current", String(i === cur)); });
+  }
+  function frame() {
+    if (!playing) return;
+    t = t0 + (performance.now() - perf0) / 1000;
+    if (t >= TOTAL) { t = TOTAL; render(); stop(true); return; }
+    render();
+    requestAnimationFrame(frame);
+  }
+  function start() {
+    if (!started) { t = 0; started = true; }
+    if (ended || t >= TOTAL - 0.05) { t = 0; ended = false; }
+    playing = true; t0 = t; perf0 = performance.now();
+    overlay.hidden = true;
+    playBtn.textContent = "❚❚ Pause";
+    audioStart();
+    requestAnimationFrame(frame);
+  }
+  function stop(atEnd) {
+    playing = false;
+    playBtn.textContent = atEnd ? "↺ Replay" : "▶ Play";
+    if (atEnd) ended = true;
+    audioPause(atEnd);
+  }
+  function toggle() { playing ? stop(false) : start(); }
+  function jump(x) {
+    started = true;
+    t = Math.max(0, Math.min(TOTAL, x)); ended = false;
+    t0 = t; perf0 = performance.now();
+    overlay.hidden = true;
+    render();
+  }
+  document.getElementById("bigplay").addEventListener("click", start);
+  playBtn.addEventListener("click", toggle);
+  seek.addEventListener("input", function () { jump(parseFloat(seek.value)); });
+  document.addEventListener("keydown", function (e) {
+    if (e.code === "Space" && (e.target === document.body || e.target === screen)) { e.preventDefault(); toggle(); }
+  });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && playing) stop(false); });
+  document.getElementById("fs").addEventListener("click", function () {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (screen.requestFullscreen) screen.requestFullscreen().catch(function () {});
+    } catch (e) {}
+  });
+  function fit() { canvas.style.setProperty("--k", String(screen.clientWidth / 1280)); }
+  window.addEventListener("resize", fit);
+  document.addEventListener("fullscreenchange", fit);
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(screen);
+  fit();
+  var hm = /^#t(\d+)$/.exec(location.hash || "");
+  if (hm) jump(parseFloat(hm[1])); else render();
+
+  // ---------- music: generated with Web Audio ----------
+  var ac = null, master = null, nextBar = 0, timer = null, muted = false, barCount = 0, noiseBuf = null;
+  var BAR = 60 / 92 * 4;
+  var CH = { Dm: [38, 50, 57, 62, 65], Bb: [34, 46, 53, 58, 62], Gm: [31, 43, 50, 55, 58], A: [33, 45, 52, 57, 61], F: [29, 41, 53, 57, 60], C: [36, 48, 55, 60, 64] };
+  var PROG = { intro: ["Dm", "Bb"], tension: ["Dm", "Bb", "Gm", "A"], lift: ["F", "C", "Dm", "Bb"], drive: ["F", "C", "Dm", "Bb"], calm: ["Bb", "F"], resolve: ["Bb", "C", "F", "F"] };
+  function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+  function moodAt(vt) { var m = MOOD[0]; for (var i = 0; i < starts.length; i++) if (vt >= starts[i]) m = MOOD[i]; return m; }
+  function makeAudio() {
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    ac = new Ctx();
+    var comp = ac.createDynamicsCompressor();
+    master = ac.createGain(); master.gain.value = 0;
+    var conv = ac.createConvolver(), len = ac.sampleRate * 2.4, buf = ac.createBuffer(2, len, ac.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = buf.getChannelData(c); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    conv.buffer = buf;
+    var wet = ac.createGain(); wet.gain.value = 0.28;
+    master.connect(comp); master.connect(conv); conv.connect(wet); wet.connect(comp); comp.connect(ac.destination);
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.2, ac.sampleRate);
+    var nd = noiseBuf.getChannelData(0); for (var k = 0; k < nd.length; k++) nd[k] = Math.random() * 2 - 1;
+  }
+  function voice(freq, when, dur, type, gain, attack, cutoff) {
+    var o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter();
+    o.type = type; o.frequency.value = freq; f.type = "lowpass"; f.frequency.value = cutoff || 1400;
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(gain, when + attack); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(f); f.connect(g); g.connect(master); o.start(when); o.stop(when + dur + 0.05);
+  }
+  function kick(when, gain) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(120, when); o.frequency.exponentialRampToValueAtTime(42, when + 0.18);
+    g.gain.setValueAtTime(gain, when); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.3);
+    o.connect(g); g.connect(master); o.start(when); o.stop(when + 0.32);
+  }
+  function hat(when, gain) {
+    var s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = noiseBuf; f.type = "highpass"; f.frequency.value = 7000;
+    g.gain.setValueAtTime(gain, when); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+    s.connect(f); f.connect(g); g.connect(master); s.start(when); s.stop(when + 0.08);
+  }
+  function scheduleBar(when, vt) {
+    var mood = moodAt(vt), prog = PROG[mood], ch = CH[prog[barCount % prog.length]], beat = BAR / 4, i;
+    barCount++;
+    for (i = 2; i < 5; i++) { voice(hz(ch[i]), when, BAR + 1, "triangle", 0.03, 0.6, 1200); voice(hz(ch[i]) * 1.004, when, BAR + 1, "sine", 0.025, 0.8, 900); }
+    var notes = [ch[2] + 12, ch[3] + 12, ch[4] + 12, ch[3] + 12];
+    if (mood === "drive" || mood === "lift") {
+      for (i = 0; i < 4; i++) { kick(when + i * beat, i % 2 ? 0.18 : 0.32); hat(when + i * beat + beat / 2, 0.05); }
+      for (i = 0; i < 8; i++) voice(hz(ch[0] + 12), when + i * beat / 2, beat / 2, "sawtooth", 0.03, 0.01, 500);
+      var n = mood === "drive" ? 8 : 4;
+      for (i = 0; i < n; i++) voice(hz(notes[i % 4] + (i === 6 ? 12 : 0)), when + i * BAR / n, 0.7, "sine", 0.05, 0.01, 3200);
+    } else if (mood === "tension") {
+      kick(when, 0.22); kick(when + 2 * beat, 0.16);
+      for (i = 0; i < 4; i++) voice(hz(ch[0] + 12), when + i * beat, beat * .9, "triangle", 0.04, 0.02, 400);
+      voice(hz(notes[0]), when + beat * 1.5, 1.5, "sine", 0.035, 0.02, 2200);
+    } else if (mood === "resolve") {
+      kick(when, 0.25); kick(when + 2 * beat, 0.2);
+      for (i = 0; i < 4; i++) { voice(hz(notes[i]), when + i * beat, 1.4, "sine", 0.045, 0.02, 2800); hat(when + i * beat + beat / 2, 0.035); }
+      voice(hz(ch[0]), when, BAR, "sine", 0.08, 0.05, 300);
+    } else {
+      voice(hz(ch[0]), when, BAR + 0.5, "sine", 0.06, 0.3, 300);
+      voice(hz(ch[4] + 12), when + 0.2, 2.5, "sine", 0.03, 0.02, 2400);
+    }
+  }
+  function tick() {
+    if (!ac || !playing) return;
+    while (nextBar < ac.currentTime + 0.3) { var vt = t + (nextBar - ac.currentTime); if (vt < TOTAL - 2) scheduleBar(nextBar, vt); nextBar += BAR; }
+    var target = muted ? 0 : (t > TOTAL - 6 ? Math.max(0, (TOTAL - t) / 6) * 0.7 : 0.7);
+    master.gain.setTargetAtTime(target, ac.currentTime, 0.4);
+  }
+  function audioStart() {
+    try {
+      if (!ac) makeAudio();
+      if (!ac) return;
+      if (ac.state === "suspended") ac.resume();
+      if (nextBar < ac.currentTime) nextBar = ac.currentTime + 0.1;
+      if (!timer) timer = setInterval(tick, 60);
+    } catch (e) {}
+  }
+  function audioPause(atEnd) {
+    try { if (!ac) return; if (atEnd) master.gain.setTargetAtTime(0, ac.currentTime, 0.3); else ac.suspend(); } catch (e) {}
+  }
+  var muteBtn = document.getElementById("mute");
+  muteBtn.addEventListener("click", function () {
+    muted = !muted;
+    muteBtn.textContent = muted ? "Sound off" : "Sound on";
+    muteBtn.setAttribute("aria-pressed", String(muted));
+    if (ac && master) master.gain.setTargetAtTime(muted ? 0 : 0.7, ac.currentTime, 0.2);
+  });
+})();
+</script>

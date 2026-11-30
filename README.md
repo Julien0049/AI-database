@@ -6,6 +6,7 @@ A local assistant that answers plain-language questions across a collection of a
 
 - **Full documentation:** technical report in [English](notes/technical_report_en.md) and [German](notes/technischer_bericht_de.md) – goal, architecture, all experiments (v1–v21), results, limits, hardware forecast.
 - **Demo page:** [recorded questions and answers](https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB) with footnotes and a program warning (English/German, no live answers).
+- **Presentation film:** [The Librarian](https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd) (about 3½ minutes, no narration; source in `praesentation/`).
 - **For AI agents continuing the work:** [`AGENTS.md`](AGENTS.md) – current state, architecture, rules, commands, open next steps.
 - **Status:** November 2026, proof of concept complete; next step would be a pilot with real, unclassified reports on own hardware.
 
