@@ -1,6 +1,6 @@
 # KI-gestützte Datenbank für After-Action-Reports – Technischer Bericht zum Proof of Concept
 
-*Langfassung zum Policy Brief. Stand: 15. November 2026. Für Leserinnen und Leser, die Aufbau, Versuche und Grenzen im Detail nachvollziehen oder die Arbeit fortsetzen wollen. Alle Zahlen sind gemessen, sofern nicht als Schätzung oder Vorschlag gekennzeichnet. Quellcode, Testberichte, Rohdaten und Einzelbewertungen sind öffentlich auf GitHub abrufbar: https://github.com/Julien0049/AI-database (Pfadangaben in diesem Bericht beziehen sich auf dieses Repository; Ergebnisse unter `results/`).*
+*Langfassung zum Policy Brief. Stand: 15. November 2026. Für Leserinnen und Leser, die Aufbau, Versuche und Grenzen im Detail nachvollziehen oder die Arbeit fortsetzen wollen. Alle Zahlen sind gemessen, sofern nicht als Schätzung oder Vorschlag gekennzeichnet. Quellcode, Testberichte, Rohdaten und Einzelbewertungen sind öffentlich auf GitHub abrufbar: https://github.com/Julien0049/AI-database (Pfadangaben in diesem Bericht beziehen sich auf dieses Repository; Ergebnisse unter `results/`). Aufgezeichnete Beispielantworten mit Fußnoten und Warnhinweis, umschaltbar Deutsch/Englisch: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
 
 ---
 
@@ -260,6 +260,9 @@ Speicher für die Gewichte ≈ Parameter × Byte je Parameter, zuzüglich 20–5
 | ~27 Mrd. | ca. 28 GB (8 Bit) | 1 Karte mit 48 GB (z. B. L40S) | ca. 7.000–10.000 USD |
 | ~120 Mrd., Experten-Modell | ca. 61–65 GB (4-Bit-Format des Herstellers) | 1 Karte mit 80–96 GB (z. B. H100, RTX PRO 6000) | ca. 15.000–25.000 USD je Karte |
 | ~400 Mrd., Experten-Modell | ca. 400 GB (8 Bit) | 1 Server mit 8 Karten (H100/H200) | ca. 285.000–530.000 USD (ganzer Server) |
+| ~400 Mrd., Variante | ca. 400 GB (8 Bit) | 8 Karten mit je 96 GB (RTX PRO 6000, Server-Ausführung) | ca. 130.000 USD (nur Karten, 8 × ca. 16.000 USD) |
+
+Vergleich nur über die Karten: Das ~400-Mrd.-Modell braucht etwa achtmal so viele Karten wie das ~120-Mrd.-Modell, also rund den achtfachen Preis, für zwei Prozentpunkte weniger unbrauchbare Antworten (13 → 11 %). Server, Betrieb und Zulassung kommen in beiden Fällen hinzu. Bei der Variante sind die Karten nur über PCIe verbunden, nicht über NVIDIAs schnelle Direktverbindung (NVLink); das ist mit gängiger Software möglich, aber langsamer. Bei nur 17 Mrd. aktiven Parametern ist das voraussichtlich verkraftbar, gemessen wurde es nicht.
 
 Die Preisangaben stammen aus Händler- und Fachquellen von 2026 und widersprechen sich teilweise stark. Nicht enthalten sind Server-Gehäuse, Betrieb, Personal, Zulassung und Wartung.
 
@@ -306,6 +309,7 @@ Das Projekt ist so abgelegt, dass Menschen und KI-Agenten ohne Vorgespräch weit
 
 - **Einstieg für Menschen:** `README.md` im Repository (https://github.com/Julien0049/AI-database) – was das System tut, Ergebnisse, Schnellstart, Karte der Ordner.
 - **Übergabe an KI-Agenten:** `AGENTS.md` – Stand, bestätigte Anforderungen, Aufbau mit Dateikarte, Befehle, Regeln (nur fiktive oder offene Daten, Kosten vorher abstimmen, Ergebnisse nicht überschreiben) und offene nächste Schritte. Die meisten KI-Werkzeuge lesen diese Datei beim Laden des Repositorys automatisch (Claude über `CLAUDE.md`, die `AGENTS.md` einbindet). Es genügt daher, einem Agenten zu sagen: „Lade das Repository https://github.com/Julien0049/AI-database und arbeite an Schritt X aus AGENTS.md weiter.“
+- **Demo-Seite:** https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB – sieben aufgezeichnete Fragen und Antworten (Gemini 2.5 Pro, 14.11.2026) mit Quellen, der jeweils geprüften Falle und einem Fall mit Programmwarnung; Deutsch/Englisch umschaltbar. Die Seite beantwortet keine neuen Fragen.
 - **Nachvollziehbarkeit:** Jeder Versuch hat in `results/` seine Rohantworten und eine Bewertung; die Testdatenstände sind als Git-Tags `dataset-v1` bis `dataset-v4` abrufbar; frühe Materialien liegen in `verlauf/`.
 - **Lizenz:** noch nicht festgelegt (nach Rücksprache); bis dahin vor einer Wiederverwendung nachfragen.
 

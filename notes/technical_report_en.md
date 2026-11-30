@@ -1,6 +1,6 @@
 # AI-Supported Database for After-Action Reports – Technical Report on the Proof of Concept
 
-*Long version accompanying the policy brief. Status: 15 November 2026 (English translation of `technischer_bericht_de.md`, 30 November 2026). For readers who want to follow the architecture, experiments and limits in detail or continue the work. All figures are measured unless marked as an estimate or a proposal. Source code, test reports, raw data and individual evaluations are publicly available on GitHub: https://github.com/Julien0049/AI-database (paths in this report refer to this repository; results are in `results/`). The test reports, questions and answers are in German; quoted examples are translated.*
+*Long version accompanying the policy brief. Status: 15 November 2026 (English translation of `technischer_bericht_de.md`, 30 November 2026). For readers who want to follow the architecture, experiments and limits in detail or continue the work. All figures are measured unless marked as an estimate or a proposal. Source code, test reports, raw data and individual evaluations are publicly available on GitHub: https://github.com/Julien0049/AI-database (paths in this report refer to this repository; results are in `results/`). The test reports, questions and answers are in German; quoted examples are translated. Recorded example answers with footnotes and a warning, switchable English/German: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
 
 ---
 
@@ -260,6 +260,9 @@ Memory for the weights ≈ parameters × bytes per parameter, plus 20–50 % for
 | ~27 bn | approx. 28 GB (8 bit) | 1 card with 48 GB (e.g. L40S) | approx. 7,000–10,000 USD |
 | ~120 bn, mixture of experts | approx. 61–65 GB (manufacturer's 4-bit format) | 1 card with 80–96 GB (e.g. H100, RTX PRO 6000) | approx. 15,000–25,000 USD per card |
 | ~400 bn, mixture of experts | approx. 400 GB (8 bit) | 1 server with 8 cards (H100/H200) | approx. 285,000–530,000 USD (whole server) |
+| ~400 bn, alternative | approx. 400 GB (8 bit) | 8 cards with 96 GB each (RTX PRO 6000, server edition) | approx. 130,000 USD (cards only, 8 × approx. 16,000 USD) |
+
+Comparing the cards only: the ~400-billion model needs about eight times as many cards as the ~120-billion model, i.e. roughly eight times the price, for two percentage points fewer unusable answers (13 → 11 %). Server, operation and approval come on top in both cases. In the alternative the cards are connected only via PCIe, not via NVIDIA's fast direct link (NVLink); common software supports this, but it is slower. With only 17 billion active parameters this is probably acceptable, but it was not measured.
 
 The prices come from 2026 retailer and specialist sources and partly contradict each other strongly. Not included are server chassis, operation, staff, approval and maintenance.
 
@@ -306,6 +309,7 @@ The project is filed so that people and AI agents can continue without a briefin
 
 - **Entry point for people:** `README.md` in the repository (https://github.com/Julien0049/AI-database) – what the system does, results, quick start, folder map.
 - **Handover to AI agents:** `AGENTS.md` – status, confirmed requirements, architecture with file map, commands, rules (fictional or open data only, agree costs beforehand, never overwrite results) and open next steps. Most AI tools read this file automatically when loading the repository (Claude via `CLAUDE.md`, which includes `AGENTS.md`). It is therefore enough to tell an agent: "Load the repository https://github.com/Julien0049/AI-database and continue with step X from AGENTS.md."
+- **Demo page:** https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB – seven recorded questions and answers (Gemini 2.5 Pro, 14 November 2026) with sources, the trap each one tests and one case with a program warning; switchable English/German. The page does not answer new questions.
 - **Traceability:** Every experiment has its raw answers and an evaluation in `results/`; the test dataset versions are available as Git tags `dataset-v1` to `dataset-v4`; early material is in `verlauf/`.
 - **Licence:** not yet chosen (after consultation); until then, please ask before reusing.
 

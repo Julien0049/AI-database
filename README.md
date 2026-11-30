@@ -5,6 +5,7 @@ A local assistant that answers plain-language questions across a collection of a
 **All reports in this repository are fictional and unclassified**, written only for testing. Nothing here is real doctrine or a validated recommendation.
 
 - **Full documentation:** technical report in [English](notes/technical_report_en.md) and [German](notes/technischer_bericht_de.md) – goal, architecture, all experiments (v1–v21), results, limits, hardware forecast.
+- **Demo page:** [recorded questions and answers](https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB) with footnotes and a program warning (English/German, no live answers).
 - **For AI agents continuing the work:** [`AGENTS.md`](AGENTS.md) – current state, architecture, rules, commands, open next steps.
 - **Status:** November 2026, proof of concept complete; next step would be a pilot with real, unclassified reports on own hardware.
 
