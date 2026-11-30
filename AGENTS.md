@@ -6,7 +6,7 @@ Diese Datei lesen KI-Agenten beim Laden des Repositorys automatisch. Sie beschre
 
 Proof of Concept (PoC) einer „AI Database“: Nutzer stellen Fragen in Alltagssprache zu einer Sammlung von After-Action-Reports (AARs). Der Assistent führt passende Aussagen aus mehreren Berichten zusammen, beachtet zeitliche Änderungen und Kontext, nennt die Quellen mit Titel und Datum und sagt offen, wenn die Berichte nichts enthalten. Entstanden als Semesterarbeit (Abgabe 14.12.2026) mit Policy Brief an einen militärischen Vorgesetzten und technischem Bericht.
 
-**Stand 15.11.2026:** PoC abgeschlossen. Aufbau v19 (Aussagen-Datenbank, Auswahl der Berichte, Antwortregeln 1–8, Zitat- und Aktualitätsprüfung) läuft in der Oberfläche. Offline-Betrieb und Modellgrößen-Vergleich gemessen (v20, v21). Alle Daten sind fiktiv (`dataset-v4`, 58 Berichte, 34 Testfragen).
+**Stand 30.11.2026:** PoC abgeschlossen. Aufbau v19 (Aussagen-Datenbank, Auswahl der Berichte, Antwortregeln 1–8, Zitat- und Aktualitätsprüfung) läuft in der Oberfläche. Offline-Betrieb und Modellgrößen-Vergleich gemessen (v20, v21); Vergleich mit einem Claude-Agenten (v22, v23: 0 % unbrauchbar, nur Cloud). Alle Daten sind fiktiv (`dataset-v4`, 58 Berichte, 34 Testfragen).
 
 ## 2. Bestätigte Anforderungen
 
@@ -43,7 +43,7 @@ Grundsatz: **Was sich nachprüfen lässt (Daten, Zitate, Vorhandensein, Aktualit
 | `scripts/offline_lauf.sh` | Offline-Lauf mit lokalem Modell und Netzprotokoll |
 | `scripts/import_test.py` | Word/PDF-Importtest (kostenlos) |
 | `data/synthetic_reports/` | 58 fiktive Berichte, `test_questions.md` (Kriterien), `noetig_v4.json` (nötige Berichte je Frage), `README.md` (Fallenkatalog) |
-| `results/` | Rohantworten und Bewertungen je Lauf (`_v1`…`_v21`, `_s1`…`_s5`) |
+| `results/` | Rohantworten und Bewertungen je Lauf (`_v1`…`_v23`, `_s1`…`_s5`) |
 | `notes/` | technischer Bericht (DE, EN), Policy-Brief-Arbeitsdateien, Abbildungen |
 | `scripts/md_zu_docx.py` | Markdown → Word für Lesefassungen (Ausgabe nach `export/`, von Git ignoriert) |
 | `verlauf/` | frühe Materialien (Interview, Ideen, Notebooks v1–v13); nicht der aktuelle Stand |
@@ -79,7 +79,7 @@ Alle Befehle im Projektordner.
 
 1. Pilot mit echten, offenen AARs eines Bereichs auf eigener Hardware im geschlossenen Netz; offenes Modell der ~120-Mrd.-Klasse; Antwortregeln auf das Zielmodell abstimmen; gleiche Messgrößen (Testfragen wiederverwendbar).
 2. Mehrnutzerbetrieb mit Anmeldung, Zugriffsrechten nach Einstufung und Personenkreis, Lasttest.
-3. Themenübergreifende Sammelfragen verbessern (Gäste-Frage findet nicht alle Berichte).
+3. Themenübergreifende Sammelfragen verbessern (Gäste-Frage findet nicht alle Berichte; laut v22/v23 eine Grenze der Auswahl, nicht des Modells).
 4. Aktualitätsprüfung für andere Modelle neu abstimmen (erkennt dort nur 30–56 % der Fehler).
 5. Texterkennung für eingescannte Berichte; Anbindung an vorhandene Ablagesysteme.
 6. Optional: Klassifikator „ergänzend / widersprüchlich / anderer Kontext“; Datumsvergleich und Priorisierung bleiben transparente Programmregeln.

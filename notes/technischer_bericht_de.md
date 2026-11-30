@@ -1,6 +1,6 @@
 # KI-gestützte Datenbank für After-Action-Reports – Technischer Bericht zum Proof of Concept
 
-*Langfassung zum Policy Brief. Stand: 15. November 2026. Für Leserinnen und Leser, die Aufbau, Versuche und Grenzen im Detail nachvollziehen oder die Arbeit fortsetzen wollen. Alle Zahlen sind gemessen, sofern nicht als Schätzung oder Vorschlag gekennzeichnet. Quellcode, Testberichte, Rohdaten und Einzelbewertungen sind öffentlich auf GitHub abrufbar: https://github.com/Julien0049/AI-database (Pfadangaben in diesem Bericht beziehen sich auf dieses Repository; Ergebnisse unter `results/`). Aufgezeichnete Beispielantworten mit Fußnoten und Warnhinweis, umschaltbar Deutsch/Englisch: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
+*Langfassung zum Policy Brief. Stand: 30. November 2026. Für Leserinnen und Leser, die Aufbau, Versuche und Grenzen im Detail nachvollziehen oder die Arbeit fortsetzen wollen. Alle Zahlen sind gemessen, sofern nicht als Schätzung oder Vorschlag gekennzeichnet. Quellcode, Testberichte, Rohdaten und Einzelbewertungen sind öffentlich auf GitHub abrufbar: https://github.com/Julien0049/AI-database (Pfadangaben in diesem Bericht beziehen sich auf dieses Repository; Ergebnisse unter `results/`). Aufgezeichnete Beispielantworten mit Fußnoten und Warnhinweis, umschaltbar Deutsch/Englisch: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
 
 ---
 
@@ -17,6 +17,7 @@ Wichtigste Ergebnisse:
 - **Das Verfahren skaliert.** Jeder Bericht wird beim Eingang einmal in kurze Einzelaussagen („Karteikarten“) zerlegt (2–9 Cent je Bericht). Danach kostet eine Frage etwa 3 Cent und 20 Sekunden, unabhängig von der Größe der Sammlung. Neue Berichte werden automatisch erfasst.
 - **Offline ist technisch nachgewiesen** – ein vollständiger Testlauf ohne Internet, ohne jede Verbindung nach außen. Ein kleines Modell auf einem Laptop lieferte aber 59 % unbrauchbare Antworten.
 - **Die Modellgröße entscheidet, die Kurve flacht ab.** Offene Modelle, die man selbst betreiben könnte: 30 % unbrauchbare Antworten bei 27 Mrd. Parametern, 13 % bei rund 120 Mrd. (eine große Grafikkarte), 11 % bei rund 400 Mrd. (Server mit acht Karten).
+- **Mit einem stärkeren Modell sind keine kritischen Fehler mehr aufgetreten.** Ein Claude-Agent (Opus 5.5) ohne Projektwissen machte bei gleicher Auswahl der Berichte in 102 Antworten keinen kritischen Fehler (Gemini: 5 %). Die verbleibende Grenze liegt dann bei der Auswahl der Berichte, nicht beim Modell. Claude ist allerdings nur in der Cloud verfügbar.
 
 Empfehlung: einen Pilotbetrieb mit echten, offenen AARs auf eigener Hardware im geschlossenen Netz vorbereiten, mit einem offenen Modell der 120-Mrd.-Klasse, einheitlichem Ablageformat und verpflichtenden Quellen und Warnungen.
 
@@ -218,6 +219,25 @@ Alle Berichte sind ausdrücklich fiktiv. Waffen und Taktik kommen nur auf allgem
 
 Häufigster Fehler aller Modelle: ein älterer Stand als gültig oder gleichrangig („zwei Werktage“, „Download oder USB-Stick“). Kleinere Modelle vermischten zusätzlich Regeln verschiedener Themen und übertrugen Zahlen aus fremdem Kontext.
 
+### Phase H – Vergleich mit einem Claude-Agenten (v22–v23)
+
+*Frage (Anregung der Kursleitung):* Erreicht ein aktuelles Spitzenmodell ohne Projektwissen auf Anhieb 100 %, und ist es besser als Gemini 2.5 Pro?
+
+- **Aufbau:** Ein Claude-Agent (Opus 5.5) ohne Gesprächsverlauf erhielt nur die 58 Berichte (Dateinamen `B1` … `B58`, ohne Datum), die 34 Fragen und die Antwortregeln 1–8; keine Kriterien, keine früheren Ergebnisse. Drei unabhängige Agenten je Variante. Die Antworten durchliefen dieselbe Zitatprüfung und Bewertung wie bei Gemini.
+- **v23 – gleiche Auswahl wie Gemini:** je Frage genau die Berichte, die Gemini in v19 erhielt.
+- **v22 – freie Suche:** Der Agent durchsuchte und las alle 58 Berichte selbst.
+
+| Lauf | unbrauchbar | Hand: erfüllt / teilweise / nicht erfüllt | nicht bestätigte Zitate |
+|---|---|---|---|
+| Gemini 2.5 Pro (v19) | 5 % | 81 / 16 / 5 | 10 |
+| Claude-Agent, gleiche Auswahl (v23) | 0 % | 93 / 9 / 0 | 0 |
+| Claude-Agent, freie Suche (v22) | 0 % | 96 / 6 / 0 | 0 |
+
+- In keiner der 204 Antworten erschien ein überholter Stand als gültig; die fünf Gemini-Fehler (Beamer, Fahrzeugreservierung) traten nicht auf. Verantwortung wurde ausdrücklich als offen benannt.
+- Die Reste sind Störinhalte (Winterdienst in der Winter-Zusammenfassung) und bei gleicher Auswahl eine unvollständige Gäste-Zusammenfassung, weil die Auswahl nicht alle Berichte enthielt; mit freier Suche war sie vollständig.
+
+*Folgerung:* 100 % auf Anhieb gelten für kritische Fehler, nicht für vollständig fehlerfreie Antworten. Mit einem stärkeren Modell verschwinden die überholten Regeln; die Grenze liegt dann bei der Auswahl der Berichte. Einschränkungen: Der Agent arbeitete mit Werkzeugen und mehreren Minuten je Lauf statt mit einer einzelnen Anfrage je Frage; freie Suche über alle Berichte skaliert nicht auf Tausende Berichte; Claude ist nur in der Cloud verfügbar; Testdaten, Kriterien und Bewertung stammen ebenfalls von Claude. Deshalb erscheint der Lauf nicht in der Abbildung zur Modellgröße. Details: `results/bewertung_claude-opus-5-5-agent_2026-11-30_v22_v23.md`.
+
 ---
 
 ## 7. Ergebnisse quer gelesen
@@ -238,7 +258,7 @@ Einordnung gegenüber einer Suche von Hand (Einschätzung des Auftraggebers, nic
 Bekannte Schwächen über alle Läufe:
 
 - Verantwortlichkeit wird meist nur indirekt verneint („aus dem Fehlen allein wird keine persönliche Verantwortung abgeleitet“) statt ausdrücklich als offen benannt.
-- Themenübergreifende Sammelfragen („alles zu Gästen und Besuchern“) finden nicht alle Berichte, weil die Aussagen auf viele Themen verteilt sind.
+- Themenübergreifende Sammelfragen („alles zu Gästen und Besuchern“) finden nicht alle Berichte, weil die Aussagen auf viele Themen verteilt sind. Das liegt an der Auswahl, nicht am Modell: Mit freier Suche beantwortete der Claude-Agent die Frage vollständig (Phase H).
 - Inhaltlich verwandte Störberichte (Winterdienst in Winter-Zusammenfassungen) gelangen gelegentlich in Zusammenfassungen.
 
 ---
@@ -283,7 +303,7 @@ Die Preisangaben stammen aus Händler- und Fachquellen von 2026 und widerspreche
 
 - **Daten:** 58 fiktive, vom Agenten verfasste Berichte; Fallen und Fragen stammen vom selben Agenten, der auch bewertet. Echte Berichte sind länger, uneinheitlicher und enthalten Fehler.
 - **Bewertung:** KI-gestützt nach festen Kriterien, Stichproben durch den Auftraggeber; Unterschiede von ein bis drei Antworten liegen im Bereich der Schwankung zwischen Läufen.
-- **Modelle:** ein Spitzenmodell, drei offene Modelle, eine Sprache (Deutsch); Ergebnisse gelten für die getestete Datensatzgröße.
+- **Modelle:** zwei Spitzenmodelle aus der Cloud (Gemini; Claude als Agent mit anderem Aufbau), drei offene Modelle, eine Sprache (Deutsch); Ergebnisse gelten für die getestete Datensatzgröße. Beim Claude-Vergleich bewertete Claude ein Claude-Modell.
 - **Preise:** nur Größenordnungen.
 - **Sicherheit:** Der Offline-Nachweis ist ein Test auf einem Laptop, keine Sicherheitszertifizierung. Im echten Betrieb sichert das geschlossene Netz die Trennung.
 

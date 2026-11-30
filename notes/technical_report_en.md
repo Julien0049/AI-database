@@ -1,6 +1,6 @@
 # AI-Supported Database for After-Action Reports – Technical Report on the Proof of Concept
 
-*Long version accompanying the policy brief. Status: 15 November 2026 (English translation of `technischer_bericht_de.md`, 30 November 2026). For readers who want to follow the architecture, experiments and limits in detail or continue the work. All figures are measured unless marked as an estimate or a proposal. Source code, test reports, raw data and individual evaluations are publicly available on GitHub: https://github.com/Julien0049/AI-database (paths in this report refer to this repository; results are in `results/`). The test reports, questions and answers are in German; quoted examples are translated. Recorded example answers with footnotes and a warning, switchable English/German: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
+*Long version accompanying the policy brief. Status: 30 November 2026 (English version of `technischer_bericht_de.md`). For readers who want to follow the architecture, experiments and limits in detail or continue the work. All figures are measured unless marked as an estimate or a proposal. Source code, test reports, raw data and individual evaluations are publicly available on GitHub: https://github.com/Julien0049/AI-database (paths in this report refer to this repository; results are in `results/`). The test reports, questions and answers are in German; quoted examples are translated. Recorded example answers with footnotes and a warning, switchable English/German: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
 
 ---
 
@@ -17,6 +17,7 @@ Key results:
 - **The approach scales.** Each report is broken down once on arrival into short individual statements ("index cards") at 2–9 US cents per report. After that, a question costs about 3 cents and takes about 20 seconds, regardless of the size of the collection. New reports are picked up automatically.
 - **Offline operation is technically proven** – a complete test run without internet and without any connection to the outside. A small model on a laptop, however, gave 59 % unusable answers.
 - **Model size decides, but the curve flattens.** Open models that could be self-hosted: 30 % unusable answers at 27 billion parameters, 13 % at about 120 billion (one large graphics card), 11 % at about 400 billion (server with eight cards).
+- **With a stronger model, no critical errors occurred.** A Claude agent (Opus 5.5) without project knowledge made no critical error in 102 answers when given the same selection of reports (Gemini: 5 %). The remaining limit then lies in selecting the reports, not in the model. Claude, however, is available only in the cloud.
 
 Recommendation: prepare a pilot with real, unclassified AARs on own hardware inside the closed network, using an open model of the 120-billion class, a uniform filing format, and mandatory sources and warnings.
 
@@ -218,6 +219,25 @@ All reports are explicitly fictional. Weapons and tactics appear only at a gener
 
 The most frequent error across all models: an older rule presented as valid or as an equal alternative ("two working days", "download or USB stick"). Smaller models also mixed up rules from different topics and carried over numbers from an unrelated context.
 
+### Phase H – Comparison with a Claude agent (v22–v23)
+
+*Question (suggested by the course instructor):* Does a current leading model without project knowledge reach 100 % at the first attempt, and is it better than Gemini 2.5 Pro?
+
+- **Setup:** A Claude agent (Opus 5.5) without conversation history received only the 58 reports (file names `B1` … `B58`, without dates), the 34 questions and answer rules 1–8; no criteria, no earlier results. Three independent agents per variant. The answers went through the same quote check and grading as Gemini's.
+- **v23 – same selection as Gemini:** for each question exactly the reports Gemini received in v19.
+- **v22 – free search:** the agent searched and read all 58 reports itself.
+
+| Run | Unusable | Manual: met / partly / not met | Unconfirmed quotes |
+|---|---|---|---|
+| Gemini 2.5 Pro (v19) | 5 % | 81 / 16 / 5 | 10 |
+| Claude agent, same selection (v23) | 0 % | 93 / 9 / 0 | 0 |
+| Claude agent, free search (v22) | 0 % | 96 / 6 / 0 | 0 |
+
+- None of the 204 answers presented an outdated rule as valid; Gemini's five errors (projector, vehicle booking) did not occur. Responsibility was explicitly stated as open.
+- What remains is distractor content (winter road clearing in the winter summary) and, with the same selection, an incomplete summary on guests because the selection did not contain all reports; with free search it was complete.
+
+*Conclusion:* 100 % at the first attempt holds for critical errors, not for entirely flawless answers. With a stronger model the outdated rules disappear; the limit then lies in selecting the reports. Caveats: the agent worked with tools over several minutes per run instead of a single request per question; free search across all reports does not scale to thousands of reports; Claude is available only in the cloud; test data, criteria and grading also come from Claude. For these reasons the run is not shown in the model-size figure. Details: `results/bewertung_claude-opus-5-5-agent_2026-11-30_v22_v23.md`.
+
 ---
 
 ## 7. Results Across Requirements
@@ -238,7 +258,7 @@ Comparison with a manual search (the project owner's assessment, not measured): 
 Known weaknesses across all runs:
 
 - Responsibility is usually denied only indirectly ("no personal responsibility is derived from the absence alone") instead of being stated explicitly as open.
-- Cross-topic collective questions ("everything on guests and visitors") do not find all reports, because the statements are spread over many topics.
+- Cross-topic collective questions ("everything on guests and visitors") do not find all reports, because the statements are spread over many topics. This is due to the selection, not the model: with free search the Claude agent answered the question completely (Phase H).
 - Distractor reports with related content (winter road clearing in winter summaries) occasionally end up in summaries.
 
 ---
@@ -283,7 +303,7 @@ The prices come from 2026 retailer and specialist sources and partly contradict 
 
 - **Data:** 58 fictional reports written by the agent; traps and questions come from the same agent that also grades. Real reports are longer, less uniform and contain errors.
 - **Grading:** AI-assisted against fixed criteria, spot checks by the project owner; differences of one to three answers are within the variation between runs.
-- **Models:** one leading model, three open models, one language (German); results apply to the tested dataset size.
+- **Models:** two leading cloud models (Gemini; Claude as an agent with a different setup), three open models, one language (German); results apply to the tested dataset size. In the Claude comparison, Claude graded a Claude model.
 - **Prices:** orders of magnitude only.
 - **Security:** The offline proof is a test on a laptop, not a security certification. In real operation the closed network ensures the separation.
 

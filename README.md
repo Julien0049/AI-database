@@ -52,7 +52,7 @@ The browser opens at http://localhost:8501. The default is a **free dummy mode**
 | `app/` | Streamlit app and core logic (`aidb.py`, `aussagen.py`, `suche.py`), prompts |
 | `scripts/` | sync, test runs, rule-based scoring, chart, offline run, import test |
 | `data/synthetic_reports/` | 58 fictional test reports, test questions with criteria, catalogue of built-in traps |
-| `results/` | raw answers and evaluations of every experiment (version suffix `_v1` … `_v21`, `_s1` … `_s5`) |
+| `results/` | raw answers and evaluations of every experiment (version suffix `_v1` … `_v23`, `_s1` … `_s5`) |
 | `notes/` | technical report, policy brief working files, figures |
 | `verlauf/` | early project material (history, not the current state) |
 
