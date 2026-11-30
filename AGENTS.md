@@ -1,6 +1,6 @@
 # AGENTS.md – Übergabe und Arbeitsanweisungen
 
-Diese Datei lesen KI-Agenten beim Laden des Repositorys automatisch. Sie beschreibt Stand, Aufbau, Regeln und nächste Schritte so, dass ein Agent ohne Vorwissen weiterarbeiten kann. Ausführliche Begründungen und alle Messungen: `notes/technischer_bericht_de.md`. Einstieg für Menschen: `README.md`.
+Diese Datei lesen KI-Agenten beim Laden des Repositorys automatisch. Sie beschreibt Stand, Aufbau, Regeln und nächste Schritte so, dass ein Agent ohne Vorwissen weiterarbeiten kann. Ausführliche Begründungen und alle Messungen: `notes/technischer_bericht_de.md` (englisch: `notes/technical_report_en.md`, bei Änderungen beide nachziehen). Einstieg für Menschen: `README.md`.
 
 ## 1. Projekt in Kürze
 
@@ -44,7 +44,8 @@ Grundsatz: **Was sich nachprüfen lässt (Daten, Zitate, Vorhandensein, Aktualit
 | `scripts/import_test.py` | Word/PDF-Importtest (kostenlos) |
 | `data/synthetic_reports/` | 58 fiktive Berichte, `test_questions.md` (Kriterien), `noetig_v4.json` (nötige Berichte je Frage), `README.md` (Fallenkatalog) |
 | `results/` | Rohantworten und Bewertungen je Lauf (`_v1`…`_v21`, `_s1`…`_s5`) |
-| `notes/` | technischer Bericht, Policy-Brief-Arbeitsdateien, Abbildungen |
+| `notes/` | technischer Bericht (DE, EN), Policy-Brief-Arbeitsdateien, Abbildungen |
+| `scripts/md_zu_docx.py` | Markdown → Word für Lesefassungen (Ausgabe nach `export/`, von Git ignoriert) |
 | `verlauf/` | frühe Materialien (Interview, Ideen, Notebooks v1–v13); nicht der aktuelle Stand |
 
 Datenstände als Git-Tags `dataset-v1` … `dataset-v4`.
@@ -86,7 +87,7 @@ Alle Befehle im Projektordner.
 ## 7. Arbeitsweise mit dem Projektinhaber bis zur Abgabe (14.12.2026)
 
 - Schrittweise arbeiten, Fachbegriffe und Entscheidungen in verständlichem Deutsch erklären.
-- Policy Brief: Adressat ist ein militärischer Vorgesetzter, der den Vorschlag befürworten und weitertragen soll; bewertet von der Kursleitung. Der Projektinhaber schreibt das Brief auf Englisch aus `notes/policy_brief_stichpunkte.md` (Gliederung nach `notes/policy_brief_vorgaben_kurs.md`), am Ende Übersetzung ins Deutsche. Technischer Bericht vom Agenten, Deutsch und Englisch.
+- Policy Brief: Adressat ist ein militärischer Vorgesetzter, der den Vorschlag befürworten und weitertragen soll; bewertet von der Kursleitung. Der Projektinhaber schreibt das Brief auf Englisch aus `notes/policy_brief_stichpunkte.md` (Gliederung nach `notes/policy_brief_vorgaben_kurs.md`), am Ende Übersetzung ins Deutsche. Technischer Bericht vom Agenten, Deutsch und Englisch (beide fertig, Stand 15.11.; englische Übersetzung 30.11.).
 - Abgabeform (Nutzer, 15.11.2026): ein finales PDF – Policy Brief, als Anlagen der technische Bericht und die Demo-Seite (aufgezeichnete Antworten; interaktiv unter claude.ai, für das PDF als statische Fassung). Zwei Fassungen: englisches PDF mit englischem Bericht und englischer Demo, deutsches PDF mit deutschem Bericht und deutscher Demo.
 - Neue Erkenntnisse, Grenzen und Empfehlungen nach jedem Versuch oder jeder Entscheidung in `notes/policy_brief_notes.md` eintragen, gegliedert wie das Brief, mit Herkunft (Messung, Nutzer, Vorschlag).
 - Nach der Abgabe: Brief-Arbeitsdateien aufräumen, Endfassungen ablegen, diesen Abschnitt entfernen.

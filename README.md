@@ -4,7 +4,7 @@ A local assistant that answers plain-language questions across a collection of a
 
 **All reports in this repository are fictional and unclassified**, written only for testing. Nothing here is real doctrine or a validated recommendation.
 
-- **Full documentation:** [`notes/technischer_bericht_de.md`](notes/technischer_bericht_de.md) (technical report, German; English version to follow) – goal, architecture, all experiments (v1–v21), results, limits, hardware forecast.
+- **Full documentation:** technical report in [English](notes/technical_report_en.md) and [German](notes/technischer_bericht_de.md) – goal, architecture, all experiments (v1–v21), results, limits, hardware forecast.
 - **For AI agents continuing the work:** [`AGENTS.md`](AGENTS.md) – current state, architecture, rules, commands, open next steps.
 - **Status:** November 2026, proof of concept complete; next step would be a pilot with real, unclassified reports on own hardware.
 
