@@ -4,7 +4,7 @@ Deckt die in `notes/` verwendeten Elemente ab: Überschriften, Absätze, Aufzäh
 nummerierte Listen, Tabellen, Bilder, Zitate, Codeblöcke, **fett**, *kursiv*, `Code`, [Links](url).
 Ausgabe nach `export/` (von Git ignoriert); die Markdown-Dateien bleiben das Original.
 
-  .venv/bin/python scripts/md_zu_docx.py notes/technischer_bericht_de.md notes/policy_brief_stichpunkte.md
+  .venv/bin/python scripts/md_zu_docx.py notes/technischer_bericht_de.md notes/technical_report_en.md
 """
 import pathlib
 import re
