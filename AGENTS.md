@@ -89,6 +89,10 @@ Alle Befehle im Projektordner.
 
 - Schrittweise arbeiten, Fachbegriffe und Entscheidungen in verständlichem Deutsch erklären.
 - Policy Brief: Adressat ist ein militärischer Vorgesetzter, der den Vorschlag befürworten und weitertragen soll; bewertet von der Kursleitung. Der Projektinhaber schreibt das Brief auf Englisch aus `notes/policy_brief_stichpunkte.md` (Gliederung nach `notes/policy_brief_vorgaben_kurs.md`), am Ende Übersetzung ins Deutsche. Technischer Bericht vom Agenten, Deutsch und Englisch (beide fertig, Stand 15.11.; englische Übersetzung 30.11.).
-- Abgabeform (Nutzer, 15.11.2026): ein finales PDF – Policy Brief, als Anlagen der technische Bericht und die Demo-Seite (aufgezeichnete Antworten; online unter https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB, freigegeben, EN/DE umschaltbar; für das PDF als statische Fassung). Zwei Fassungen: englisches PDF mit englischem Bericht und englischer Demo, deutsches PDF mit deutschem Bericht und deutscher Demo.
+- Abgabeform (Nutzer, 15.11.2026): ein finales PDF – Policy Brief, als Anlagen der technische Bericht und die Demo-Seite (aufgezeichnete Antworten; online unter https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB, freigegeben, EN/DE umschaltbar; für das PDF als statische Fassung). In Yale wird nur die englische Fassung abgegeben (englisches PDF mit englischem Bericht und englischer Demo). Die deutsche Fassung (deutsches PDF mit deutschem Bericht und deutscher Demo) entsteht erst nach der Abgabe bzw. nach dem Feedback (Nutzer, 02.12.2026).
 - Neue Erkenntnisse, Grenzen und Empfehlungen nach jedem Versuch oder jeder Entscheidung in `notes/policy_brief_notes.md` eintragen, gegliedert wie das Brief, mit Herkunft (Messung, Nutzer, Vorschlag).
-- Nach der Abgabe: Brief-Arbeitsdateien aufräumen, Endfassungen ablegen, diesen Abschnitt entfernen.
+- Nach der Abgabe (Nutzer, 02.12.2026; Repo ist bewusst öffentlich):
+  1. Englische Endfassung (Brief mit Anlagen, PDF) nach `abgabe/` legen und committen; deutsche Fassung nach Feedback ergänzen.
+  2. Veraltete `.docx` in `export/` (technische Berichte, Stichpunkte, Policy Paper; Layout der Anlagen inzwischen anders) mit `trash` verschieben.
+  3. Brief-Arbeitsdateien in `notes/` aufräumen, diesen Abschnitt entfernen.
+  4. Prüfen, ob `scripts/md_zu_docx.py` noch gebraucht wird; sonst nach `verlauf/` oder entfernen.
