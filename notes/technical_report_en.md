@@ -1,6 +1,6 @@
 # AI-Supported Database for After-Action Reports – Technical Report on the Proof of Concept
 
-*Long version accompanying the policy brief. Status: 30 November 2026 (English version of `technischer_bericht_de.md`). For readers who want to follow the architecture, experiments and limits in detail or continue the work. All figures are measured unless marked as an estimate or a proposal. Source code, test reports, raw data and individual evaluations are publicly available on GitHub: https://github.com/Julien0049/AI-database (paths in this report refer to this repository; results are in `results/`). The test reports, questions and answers are in German; quoted examples are translated. Recorded example answers with footnotes and a warning, switchable English/German: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
+*Long version accompanying the policy brief. Status: 3 December 2026 (English version of `technischer_bericht_de.md`). For readers who want to follow the architecture, experiments and limits in detail or continue the work. All figures are measured unless marked as an estimate or a proposal. Source code, test reports, raw data and individual evaluations are publicly available on GitHub: https://github.com/Julien0049/AI-database (paths in this report refer to this repository; results are in `results/`). The test reports, questions and answers are in German; quoted examples are translated. Recorded example answers with footnotes and a warning, switchable English/German: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
 
 ---
 
@@ -13,11 +13,11 @@ The result is a local browser chat that answers questions about a folder of repo
 Key results:
 
 - **Sources can be checked.** Every statement is backed by a verbatim quote; the program checks each quote against the report and adds title and date as a footnote. Invented sources occurred only once, in a case where no reports were found; that case has been blocked since.
-- **The newest rule wins most of the time.** With a leading cloud model (Gemini 2.5 Pro), 95 % of answers were free of critical errors; in about 5 % an older rule appeared as valid. A program check additionally warns about possibly outdated statements.
+- **The newest rule wins most of the time.** With a leading cloud model (Gemini 2.5 Pro), only 5 % of answers were unusable; in each of them an older rule appeared as valid. A program check additionally warns about possibly outdated statements.
 - **The approach scales.** Each report is broken down once on arrival into short individual statements ("index cards") at 2–9 US cents per report. After that, a question costs about 3 cents and takes about 20 seconds, regardless of the size of the collection. New reports are picked up automatically.
 - **Offline operation is technically proven** – a complete test run without internet and without any connection to the outside. A small model on a laptop, however, gave 59 % unusable answers.
 - **Model size decides, but the curve flattens.** Open models that could be self-hosted: 30 % unusable answers at 27 billion parameters, 13 % at about 120 billion (one large graphics card), 11 % at about 400 billion (server with eight cards).
-- **With a stronger model, no critical errors occurred.** A Claude agent (Opus 5.5) without project knowledge made no critical error in 102 answers when given the same selection of reports (Gemini: 5 %). The remaining limit then lies in selecting the reports, not in the model. Claude, however, is available only in the cloud; with the open models that can be run on our own network today (13 % unusable), the model remains the main limit.
+- **With a stronger model, no unusable answers occurred.** A Claude agent (Opus 5.5) without project knowledge gave no unusable answer in 102 answers when given the same selection of reports (Gemini: 5 %). The remaining limit then lies in selecting the reports, not in the model. Claude, however, is available only in the cloud; with the open models that can be run on our own network today (13 % unusable), the model remains the main limit.
 
 Recommendation: prepare a pilot with real, unclassified AARs on own hardware inside the closed network, using an open model of the 120-billion class, a uniform filing format, and mandatory sources and warnings.
 
@@ -138,7 +138,7 @@ All reports are explicitly fictional. Weapons and tactics appear only at a gener
 
 ### 5.3 Evaluation
 
-- **Manual grading (v1–v20):** each answer as met, partly met or not met. "Not met" means a critical error: an outdated rule presented as valid, an invented rule or no usable answer. From v11 onwards, distractor content (related but not asked-for content) also counts as "partly met".
+- **Manual grading (v1–v20):** each answer as met, partly met or not met. "Not met" means a critical error: an outdated rule presented as valid, an invented rule or no usable answer. Such answers are called *unusable* in this report. From v11 onwards, distractor content (related but not asked-for content) also counts as "partly met".
 - **Rule-based grading (v21):** required and forbidden content per question (`scripts/regelbewertung.py`). For "not met" it matches the manual grading exactly (checked on two runs); for "met" it is more lenient because it does not detect distractor content. The hard metric in the model comparison is therefore the share of unusable answers.
 - Each version usually ran three times to make variation visible.
 - Grading was done by an AI agent (Claude) against fixed criteria; the project owner spot-checks.
@@ -236,7 +236,7 @@ The most frequent error across all models: an older rule presented as valid or a
 - None of the 204 answers presented an outdated rule as valid; Gemini's five errors (projector, vehicle booking) did not occur. Responsibility was explicitly stated as open.
 - What remains is distractor content (winter road clearing in the winter summary) and, with the same selection, an incomplete summary on guests because the selection did not contain all reports; with free search it was complete.
 
-*Conclusion:* 100 % at the first attempt holds for critical errors, not for entirely flawless answers. With a stronger model the outdated rules disappear; the limit then lies in selecting the reports. With the open models that can be run on our own network today, by contrast, the model remains the main limit (Phase G). Caveats: the agent worked with tools over several minutes per run instead of a single request per question; free search across all reports does not scale to thousands of reports; Claude is available only in the cloud; test data, criteria and grading also come from Claude. For these reasons the run is not shown in the model-size figure. Details: `results/bewertung_claude-opus-5-5-agent_2026-11-30_v22_v23.md`.
+*Conclusion:* 100 % at the first attempt holds for avoiding unusable answers, not for entirely flawless answers. With a stronger model the outdated rules disappear; the limit then lies in selecting the reports. With the open models that can be run on our own network today, by contrast, the model remains the main limit (Phase G). Caveats: the agent worked with tools over several minutes per run instead of a single request per question; free search across all reports does not scale to thousands of reports; Claude is available only in the cloud; test data, criteria and grading also come from Claude. For these reasons the run is not shown in the model-size figure. Details: `results/bewertung_claude-opus-5-5-agent_2026-11-30_v22_v23.md`.
 
 ---
 
@@ -245,7 +245,7 @@ The most frequent error across all models: an older rule presented as valid or a
 | Requirement | Result (leading model, v19 architecture) | Remark |
 |---|---|---|
 | Only source of knowledge, sources | every statement with checked quote and footnote | invented sources only when no reports were found, blocked since |
-| Newest rule for rules | 95 % without critical error | residual risk ~5 %; program warning in addition |
+| Newest rule for rules | 5 % unusable | residual risk ~5 %; program warning in addition |
 | Views on experiences | differing experiences side by side | down jacket vs. layering correct throughout |
 | Context | largely separated after rule 8 | tension with recency (Phase E) |
 | State gaps openly | throughout | no deadlines carried over from other topics |
@@ -269,7 +269,7 @@ Known weaknesses across all runs:
 
 ![Unusable answers by model size](abbildungen/modellgroesse_fehler_en.png)
 
-The largest gain lies between 27 and about 120 billion parameters; above that the curve flattens. A model of the 120-billion class makes about twice as many critical errors as the leading cloud model, but hardly more than an open model three times its size.
+The largest gain lies between 27 and about 120 billion parameters; above that the curve flattens. A model of the 120-billion class gives more than twice as many unusable answers as the leading cloud model, but hardly more than an open model three times its size.
 
 ### 8.2 Memory requirements and hardware (estimate)
 
@@ -321,7 +321,7 @@ The prices come from 2026 retailer and specialist sources and partly contradict 
 
 ---
 
-## 11. Appendix
+## 11. Reproduction and Details
 
 ### 11.0 Continuing the work: how the repository is organised
 

@@ -1,6 +1,6 @@
 # KI-gestützte Datenbank für After-Action-Reports – Technischer Bericht zum Proof of Concept
 
-*Langfassung zum Policy Brief. Stand: 30. November 2026. Für Leserinnen und Leser, die Aufbau, Versuche und Grenzen im Detail nachvollziehen oder die Arbeit fortsetzen wollen. Alle Zahlen sind gemessen, sofern nicht als Schätzung oder Vorschlag gekennzeichnet. Quellcode, Testberichte, Rohdaten und Einzelbewertungen sind öffentlich auf GitHub abrufbar: https://github.com/Julien0049/AI-database (Pfadangaben in diesem Bericht beziehen sich auf dieses Repository; Ergebnisse unter `results/`). Aufgezeichnete Beispielantworten mit Fußnoten und Warnhinweis, umschaltbar Deutsch/Englisch: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
+*Langfassung zum Policy Brief. Stand: 3. Dezember 2026. Für Leserinnen und Leser, die Aufbau, Versuche und Grenzen im Detail nachvollziehen oder die Arbeit fortsetzen wollen. Alle Zahlen sind gemessen, sofern nicht als Schätzung oder Vorschlag gekennzeichnet. Quellcode, Testberichte, Rohdaten und Einzelbewertungen sind öffentlich auf GitHub abrufbar: https://github.com/Julien0049/AI-database (Pfadangaben in diesem Bericht beziehen sich auf dieses Repository; Ergebnisse unter `results/`). Aufgezeichnete Beispielantworten mit Fußnoten und Warnhinweis, umschaltbar Deutsch/Englisch: https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB*
 
 ---
 
@@ -13,11 +13,11 @@ Gebaut wurde ein lokaler Browser-Chat, der über einen Ordner mit Berichten antw
 Wichtigste Ergebnisse:
 
 - **Belege sind überprüfbar.** Jede Aussage wird mit einem wörtlichen Zitat belegt; das Programm prüft jedes Zitat gegen den Bericht und setzt Titel und Datum als Fußnote. Erfundene Belege traten nur in einem Fall ohne Berichte auf; dieser Fall ist seither gesperrt.
-- **Der neueste Stand gewinnt meistens.** Mit einem Spitzenmodell aus der Cloud (Gemini 2.5 Pro) waren 95 % der Antworten frei von kritischen Fehlern; in etwa 5 % erschien ein älterer Stand als gültig. Eine Programmprüfung warnt zusätzlich bei möglicherweise überholten Aussagen.
+- **Der neueste Stand gewinnt meistens.** Mit einem Spitzenmodell aus der Cloud (Gemini 2.5 Pro) waren nur 5 % der Antworten unbrauchbar; in jeder davon erschien ein älterer Stand als gültig. Eine Programmprüfung warnt zusätzlich bei möglicherweise überholten Aussagen.
 - **Das Verfahren skaliert.** Jeder Bericht wird beim Eingang einmal in kurze Einzelaussagen („Karteikarten“) zerlegt (2–9 Cent je Bericht). Danach kostet eine Frage etwa 3 Cent und 20 Sekunden, unabhängig von der Größe der Sammlung. Neue Berichte werden automatisch erfasst.
 - **Offline ist technisch nachgewiesen** – ein vollständiger Testlauf ohne Internet, ohne jede Verbindung nach außen. Ein kleines Modell auf einem Laptop lieferte aber 59 % unbrauchbare Antworten.
 - **Die Modellgröße entscheidet, die Kurve flacht ab.** Offene Modelle, die man selbst betreiben könnte: 30 % unbrauchbare Antworten bei 27 Mrd. Parametern, 13 % bei rund 120 Mrd. (eine große Grafikkarte), 11 % bei rund 400 Mrd. (Server mit acht Karten).
-- **Mit einem stärkeren Modell sind keine kritischen Fehler mehr aufgetreten.** Ein Claude-Agent (Opus 5.5) ohne Projektwissen machte bei gleicher Auswahl der Berichte in 102 Antworten keinen kritischen Fehler (Gemini: 5 %). Die verbleibende Grenze liegt dann bei der Auswahl der Berichte, nicht beim Modell. Claude ist allerdings nur in der Cloud verfügbar; bei den heute im eigenen Netz betreibbaren offenen Modellen (13 % unbrauchbar) bleibt das Modell die Hauptgrenze.
+- **Mit einem stärkeren Modell gab es keine unbrauchbaren Antworten mehr.** Ein Claude-Agent (Opus 5.5) ohne Projektwissen machte bei gleicher Auswahl der Berichte in 102 Antworten keine unbrauchbare Antwort (Gemini: 5 %). Die verbleibende Grenze liegt dann bei der Auswahl der Berichte, nicht beim Modell. Claude ist allerdings nur in der Cloud verfügbar; bei den heute im eigenen Netz betreibbaren offenen Modellen (13 % unbrauchbar) bleibt das Modell die Hauptgrenze.
 
 Empfehlung: einen Pilotbetrieb mit echten, offenen AARs auf eigener Hardware im geschlossenen Netz vorbereiten, mit einem offenen Modell der 120-Mrd.-Klasse, einheitlichem Ablageformat und verpflichtenden Quellen und Warnungen.
 
@@ -138,7 +138,7 @@ Alle Berichte sind ausdrücklich fiktiv. Waffen und Taktik kommen nur auf allgem
 
 ### 5.3 Bewertung
 
-- **Handbewertung (v1–v20):** jede Antwort als erfüllt, teilweise oder nicht erfüllt. „Nicht erfüllt“ bedeutet einen kritischen Fehler: überholter Stand als gültig, erfundene Regel oder keine verwertbare Antwort. Ab v11 zählen auch Störinhalte (verwandte, aber nicht gefragte Inhalte) als „teilweise“.
+- **Handbewertung (v1–v20):** jede Antwort als erfüllt, teilweise oder nicht erfüllt. „Nicht erfüllt“ bedeutet einen kritischen Fehler: überholter Stand als gültig, erfundene Regel oder keine verwertbare Antwort. Solche Antworten heißen in diesem Bericht *unbrauchbar*. Ab v11 zählen auch Störinhalte (verwandte, aber nicht gefragte Inhalte) als „teilweise“.
 - **Regelbasierte Bewertung (v21):** je Frage Pflichtinhalte und verbotene Inhalte (`scripts/regelbewertung.py`). Bei „nicht erfüllt“ stimmt sie mit der Handbewertung genau überein (geprüft an zwei Läufen); bei „erfüllt“ ist sie großzügiger, weil sie Störinhalte nicht erkennt. Harte Kennzahl im Modellvergleich ist daher der Anteil unbrauchbarer Antworten.
 - Jede Version lief in der Regel dreimal, um Schwankungen sichtbar zu machen.
 - Die Bewertung stammt von einem KI-Agenten (Claude) nach festen Kriterien; der Auftraggeber prüft stichprobenartig.
@@ -236,7 +236,7 @@ Häufigster Fehler aller Modelle: ein älterer Stand als gültig oder gleichrang
 - In keiner der 204 Antworten erschien ein überholter Stand als gültig; die fünf Gemini-Fehler (Beamer, Fahrzeugreservierung) traten nicht auf. Verantwortung wurde ausdrücklich als offen benannt.
 - Die Reste sind Störinhalte (Winterdienst in der Winter-Zusammenfassung) und bei gleicher Auswahl eine unvollständige Gäste-Zusammenfassung, weil die Auswahl nicht alle Berichte enthielt; mit freier Suche war sie vollständig.
 
-*Folgerung:* 100 % auf Anhieb gelten für kritische Fehler, nicht für vollständig fehlerfreie Antworten. Mit einem stärkeren Modell verschwinden die überholten Regeln; die Grenze liegt dann bei der Auswahl der Berichte. Bei den heute im eigenen Netz betreibbaren offenen Modellen bleibt dagegen das Modell die Hauptgrenze (Phase G). Einschränkungen: Der Agent arbeitete mit Werkzeugen und mehreren Minuten je Lauf statt mit einer einzelnen Anfrage je Frage; freie Suche über alle Berichte skaliert nicht auf Tausende Berichte; Claude ist nur in der Cloud verfügbar; Testdaten, Kriterien und Bewertung stammen ebenfalls von Claude. Deshalb erscheint der Lauf nicht in der Abbildung zur Modellgröße. Details: `results/bewertung_claude-opus-5-5-agent_2026-11-30_v22_v23.md`.
+*Folgerung:* 100 % auf Anhieb gelten für unbrauchbare Antworten, nicht für vollständig fehlerfreie Antworten. Mit einem stärkeren Modell verschwinden die überholten Regeln; die Grenze liegt dann bei der Auswahl der Berichte. Bei den heute im eigenen Netz betreibbaren offenen Modellen bleibt dagegen das Modell die Hauptgrenze (Phase G). Einschränkungen: Der Agent arbeitete mit Werkzeugen und mehreren Minuten je Lauf statt mit einer einzelnen Anfrage je Frage; freie Suche über alle Berichte skaliert nicht auf Tausende Berichte; Claude ist nur in der Cloud verfügbar; Testdaten, Kriterien und Bewertung stammen ebenfalls von Claude. Deshalb erscheint der Lauf nicht in der Abbildung zur Modellgröße. Details: `results/bewertung_claude-opus-5-5-agent_2026-11-30_v22_v23.md`.
 
 ---
 
@@ -245,7 +245,7 @@ Häufigster Fehler aller Modelle: ein älterer Stand als gültig oder gleichrang
 | Anforderung | Ergebnis (Spitzenmodell, Aufbau v19) | Bemerkung |
 |---|---|---|
 | Einzige Wissensquelle, Belege | jede Aussage mit geprüftem Zitat und Fußnote | erfundene Belege nur ohne Berichte, seither gesperrt |
-| Neuester Stand bei Regeln | 95 % ohne kritischen Fehler | Restrisiko ~5 %; Programmwarnung zusätzlich |
+| Neuester Stand bei Regeln | 5 % unbrauchbar | Restrisiko ~5 %; Programmwarnung zusätzlich |
 | Sichtweisen bei Erfahrungen | abweichende Erfahrungen nebeneinander | Daunenjacke vs. Schichten durchgehend richtig |
 | Kontext | nach Regel 8 weitgehend getrennt | Spannung mit Aktualität (Phase E) |
 | Lücken offen benennen | durchgehend | keine Übertragung von Fristen aus anderen Themen |
@@ -269,7 +269,7 @@ Bekannte Schwächen über alle Läufe:
 
 ![Unbrauchbare Antworten nach Modellgröße](abbildungen/modellgroesse_fehler_de.png)
 
-Der größte Gewinn liegt zwischen 27 und rund 120 Mrd. Parametern; darüber flacht die Kurve ab. Ein Modell der 120-Mrd.-Klasse macht etwa doppelt so viele kritische Fehler wie das Spitzenmodell aus der Cloud, aber kaum mehr als ein dreimal so großes offenes Modell.
+Der größte Gewinn liegt zwischen 27 und rund 120 Mrd. Parametern; darüber flacht die Kurve ab. Ein Modell der 120-Mrd.-Klasse liefert mehr als doppelt so viele unbrauchbare Antworten wie das Spitzenmodell aus der Cloud, aber kaum mehr als ein dreimal so großes offenes Modell.
 
 ### 8.2 Speicherbedarf und Hardware (Schätzung)
 

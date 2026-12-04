@@ -1,4 +1,4 @@
-"""Build the annex PDFs for the final submission (English and German), without extra packages.
+"""Build the appendix PDFs (German: Anlagen) for the final submission (English and German), without extra packages.
 
 Annex A: technical report (Markdown -> HTML -> PDF via headless Google Chrome).
 Annex B: static demo page (recorded answers; saved copy of the demo artifact, one language, light print layout).
@@ -24,7 +24,7 @@ FILM_URL = "https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd"
 REPO_URL = "https://github.com/Julien0049/AI-database"
 
 TEXT = {
-    "en": {"report": ROOT / "notes/technical_report_en.md", "annex_a": "Annex A – Technical Report", "annex_b": "Annex B – Demo: recorded answers",
+    "en": {"report": ROOT / "notes/technical_report_en.md", "annex_a": "Appendix A – Technical Report", "annex_b": "Appendix B – Demo: recorded answers",
            "demo_note": f'Static copy for print. Interactive version (English/German): <a href="{DEMO_URL}">{DEMO_URL}</a>. Presentation film: <a href="{FILM_URL}">{FILM_URL}</a>.'},
     "de": {"report": ROOT / "notes/technischer_bericht_de.md", "annex_a": "Anlage A – Technischer Bericht", "annex_b": "Anlage B – Demo: aufgezeichnete Antworten",
            "demo_note": f'Statische Fassung für den Druck. Interaktive Fassung (Deutsch/Englisch): <a href="{DEMO_URL}">{DEMO_URL}</a>. Präsentationsfilm (Englisch): <a href="{FILM_URL}">{FILM_URL}</a>.'},
@@ -199,10 +199,10 @@ def build(lang, demo_dir, brief):
     (work / "annex_b.html").write_text(page)
     chrome_pdf(work / "annex_b.html", work / "annex_b.pdf")
     parts = [work / "annex_a.pdf", work / "annex_b.pdf"]
-    name = "anlagen_de.pdf" if lang == "de" else "annexes_en.pdf"
+    name = "anlagen_de.pdf" if lang == "de" else "appendices_en.pdf"
     if brief:
         parts.insert(0, pathlib.Path(brief))
-        name = "policy_brief_mit_anlagen_de.pdf" if lang == "de" else "policy_brief_with_annexes_en.pdf"
+        name = "policy_brief_mit_anlagen_de.pdf" if lang == "de" else "policy_brief_with_appendices_en.pdf"
     target = OUT / name
     subprocess.run(["swift", str(MERGE), str(target)] + [str(p) for p in parts], check=True, stdout=subprocess.DEVNULL)
     print(target)
