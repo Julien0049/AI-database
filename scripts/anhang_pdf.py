@@ -14,6 +14,7 @@ import pathlib
 import re
 import shutil
 import subprocess
+import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "export" / "pdf"
@@ -179,8 +180,9 @@ def chrome_pdf(html_file, pdf):
 
 def build(lang, demo_dir, brief):
     t = TEXT[lang]
-    work = OUT / f"_build_{lang}"
-    work.mkdir(parents=True, exist_ok=True)
+    # intermediate files go to the system temp folder (cleared by macOS), so export/pdf/ only holds results
+    work = pathlib.Path(tempfile.mkdtemp(prefix=f"appendix_{lang}_"))
+    OUT.mkdir(parents=True, exist_ok=True)
     # Annex A
     body = re.sub(r"<h1>.*?</h1>", "", md_to_html(t["report"]), count=1)  # the annex heading replaces the report title
     page = f'<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>{t["annex_a"]}</title><style>{REPORT_CSS}</style></head><body><div class="annex">{t["annex_a"]}</div>{body}</body></html>'
