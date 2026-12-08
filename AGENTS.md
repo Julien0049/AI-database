@@ -4,9 +4,9 @@ Diese Datei lesen KI-Agenten beim Laden des Repositorys automatisch. Sie beschre
 
 ## 1. Projekt in Kürze
 
-Proof of Concept (PoC) einer „AI Database“: Nutzer stellen Fragen in Alltagssprache zu einer Sammlung von After-Action-Reports (AARs). Der Assistent führt passende Aussagen aus mehreren Berichten zusammen, beachtet zeitliche Änderungen und Kontext, nennt die Quellen mit Titel und Datum und sagt offen, wenn die Berichte nichts enthalten. Entstanden als Semesterarbeit (Abgabe 14.12.2026) mit Policy Brief an einen militärischen Vorgesetzten und technischem Bericht.
+Proof of Concept (PoC) einer „AI Database“: Nutzer stellen Fragen in Alltagssprache zu einer Sammlung von After-Action-Reports (AARs). Der Assistent führt passende Aussagen aus mehreren Berichten zusammen, beachtet zeitliche Änderungen und Kontext, nennt die Quellen mit Titel und Datum und sagt offen, wenn die Berichte nichts enthalten. Entstanden als Semesterarbeit (abgegeben 08.12.2026) mit Policy Brief an einen militärischen Vorgesetzten und technischem Bericht.
 
-**Stand 30.11.2026:** PoC abgeschlossen. Aufbau v19 (Aussagen-Datenbank, Auswahl der Berichte, Antwortregeln 1–8, Zitat- und Aktualitätsprüfung) läuft in der Oberfläche. Offline-Betrieb und Modellgrößen-Vergleich gemessen (v20, v21); Vergleich mit einem Claude-Agenten (v22, v23: 0 % unbrauchbar, nur Cloud). Alle Daten sind fiktiv (`dataset-v4`, 58 Berichte, 34 Testfragen).
+**Stand 08.12.2026:** PoC abgeschlossen, Semesterarbeit abgegeben (englische Fassung: `abgabe/policy_brief_with_appendices_en.pdf`; deutsche Fassung folgt nach dem Feedback). Aufbau v19 (Aussagen-Datenbank, Auswahl der Berichte, Antwortregeln 1–8, Zitat- und Aktualitätsprüfung) läuft in der Oberfläche. Offline-Betrieb und Modellgrößen-Vergleich gemessen (v20, v21); Vergleich mit einem Claude-Agenten (v22, v23: 0 % unbrauchbar, nur Cloud). Alle Daten sind fiktiv (`dataset-v4`, 58 Berichte, 34 Testfragen).
 
 ## 2. Bestätigte Anforderungen
 
@@ -44,8 +44,8 @@ Grundsatz: **Was sich nachprüfen lässt (Daten, Zitate, Vorhandensein, Aktualit
 | `scripts/import_test.py` | Word/PDF-Importtest (kostenlos) |
 | `data/synthetic_reports/` | 58 fiktive Berichte, `test_questions.md` (Kriterien), `noetig_v4.json` (nötige Berichte je Frage), `README.md` (Fallenkatalog) |
 | `results/` | Rohantworten und Bewertungen je Lauf (`_v1`…`_v23`, `_s1`…`_s5`) |
-| `notes/` | technischer Bericht (DE, EN), Policy-Brief-Arbeitsdateien, Abbildungen |
-| `scripts/md_zu_docx.py` | Markdown → Word für Lesefassungen (Ausgabe nach `export/`, von Git ignoriert) |
+| `notes/` | technischer Bericht (DE, EN), Versuchsübersicht, Abbildungen |
+| `abgabe/` | abgegebene Endfassung (Policy Brief mit Appendix A Bericht und B Demo, PDF); erzeugt mit `scripts/anhang_pdf.py` |
 | `praesentation/the_librarian.html` | Präsentationsfilm (Englisch, ~3:50, mit Erzählstimme und Untertiteln), veröffentlicht unter https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd (freigegeben); Stimme: Kokoro-82M (Apache 2.0, lokal erzeugt mit `sprechertext_tts.py`), Musik im Browser erzeugt |
 | `verlauf/` | frühe Materialien (Interview, Ideen, Notebooks v1–v13); nicht der aktuelle Stand |
 
@@ -61,6 +61,7 @@ Alle Befehle im Projektordner.
 - Antwortlauf: `.venv/bin/python scripts/antwortlauf_aussagen.py --volltext --version vNN --durchlaeufe 3` (zuerst Kostenprobe mit `--nur <Fragen>`)
 - Bewertung: `.venv/bin/python scripts/regelbewertung.py -n results/ergebnisse_*_vNN.json`
 - Offline: Ollama installieren, Modell laden, `bash scripts/offline_lauf.sh <modell> vNN`
+- Abgabe-PDF: Demo-Seite (Artefakt) mit `index.html` und Grafiken in einen Ordner speichern, dann `.venv/bin/python scripts/anhang_pdf.py --demo <ordner> --brief-en <brief.pdf> --lang en` (deutsch: `--brief-de … --lang de`); Ausgabe nach `export/pdf/`, Endfassung nach `abgabe/` kopieren
 - API-Schlüssel nur lokal in `.env` (`OPENROUTER_API_KEY=...`), nie committen.
 
 ## 5. Regeln für Agenten
@@ -84,15 +85,3 @@ Alle Befehle im Projektordner.
 4. Aktualitätsprüfung für andere Modelle neu abstimmen (erkennt dort nur 30–56 % der Fehler).
 5. Texterkennung für eingescannte Berichte; Anbindung an vorhandene Ablagesysteme.
 6. Optional: Klassifikator „ergänzend / widersprüchlich / anderer Kontext“; Datumsvergleich und Priorisierung bleiben transparente Programmregeln.
-
-## 7. Arbeitsweise mit dem Projektinhaber bis zur Abgabe (14.12.2026)
-
-- Schrittweise arbeiten, Fachbegriffe und Entscheidungen in verständlichem Deutsch erklären.
-- Policy Brief: Adressat ist ein militärischer Vorgesetzter, der den Vorschlag befürworten und weitertragen soll; bewertet von der Kursleitung. Der Projektinhaber hat das Brief auf Englisch geschrieben (Stichpunkte und Kursvorgaben aus `notes/` entfernt, im Git-Verlauf vorhanden); deutsche Übersetzung nach Feedback. Technischer Bericht vom Agenten, Deutsch und Englisch (beide fertig, Stand 15.11.; englische Übersetzung 30.11.).
-- Abgabeform (Nutzer, 15.11.2026): ein finales PDF – Policy Brief, als Anlagen der technische Bericht und die Demo-Seite (aufgezeichnete Antworten; online unter https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB, freigegeben, EN/DE umschaltbar; für das PDF als statische Fassung). In Yale wird nur die englische Fassung abgegeben (englisches PDF mit englischem Bericht und englischer Demo). Die deutsche Fassung (deutsches PDF mit deutschem Bericht und deutscher Demo) entsteht erst nach der Abgabe bzw. nach dem Feedback (Nutzer, 02.12.2026).
-- Neue Erkenntnisse, Grenzen und Empfehlungen nach jedem Versuch oder jeder Entscheidung in `notes/policy_brief_notes.md` eintragen, gegliedert wie das Brief, mit Herkunft (Messung, Nutzer, Vorschlag).
-- Nach der Abgabe (Nutzer, 02.12.2026; Repo ist bewusst öffentlich):
-  1. Englische Endfassung (Brief mit Anlagen, PDF) nach `abgabe/` legen und committen; deutsche Fassung nach Feedback ergänzen.
-  2. Veraltete `.docx` in `export/` (technische Berichte, Stichpunkte, Policy Paper; Layout der Anlagen inzwischen anders) mit `trash` verschieben.
-  3. Brief-Arbeitsdateien in `notes/` aufräumen, diesen Abschnitt entfernen.
-  4. Prüfen, ob `scripts/md_zu_docx.py` noch gebraucht wird; sonst nach `verlauf/` oder entfernen.

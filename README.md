@@ -4,11 +4,12 @@ A local assistant that answers plain-language questions across a collection of a
 
 **All reports in this repository are fictional and unclassified**, written only for testing. Nothing here is real doctrine or a validated recommendation.
 
-- **Full documentation:** technical report in [English](notes/technical_report_en.md) and [German](notes/technischer_bericht_de.md) – goal, architecture, all experiments (v1–v21), results, limits, hardware forecast.
+- **Full documentation:** technical report in [English](notes/technical_report_en.md) and [German](notes/technischer_bericht_de.md) – goal, architecture, all experiments (v1–v23), results, limits, hardware forecast.
 - **Demo page:** [recorded questions and answers](https://claude.ai/artifact/Q858wzcfLoHo2rX6qNvSmB) with footnotes and a program warning (English/German, no live answers).
 - **Presentation film:** [The Librarian](https://claude.ai/artifact/2MA5WJthx5FwzCq8vXvyxd) (about 4 minutes, narrated, with subtitles; source in `praesentation/`).
 - **For AI agents continuing the work:** [`AGENTS.md`](AGENTS.md) – current state, architecture, rules, commands, open next steps.
-- **Status:** November 2026, proof of concept complete; next step would be a pilot with real, unclassified reports on own hardware.
+- **Submitted paper:** [policy brief with appendices (PDF)](abgabe/policy_brief_with_appendices_en.pdf).
+- **Status:** December 2026, proof of concept complete and submitted; next step would be a pilot with real, unclassified reports on own hardware.
 
 ## How it works
 
@@ -29,7 +30,7 @@ A local assistant that answers plain-language questions across a collection of a
 
 Offline operation was verified with the network disconnected (zero outside connections). Cost with the cloud model: about 3 US cents and 20 seconds per question, independent of collection size; ingesting a report costs 2–9 cents once.
 
-![Comparison of open AI models](notes/abbildungen/modellgroesse_fehler_en.png)
+![Comparison of open-source AI models](notes/abbildungen/modellgroesse_fehler_en.png)
 
 ## Quick start
 
@@ -54,7 +55,8 @@ The browser opens at http://localhost:8501. The default is a **free dummy mode**
 | `scripts/` | sync, test runs, rule-based scoring, chart, offline run, import test |
 | `data/synthetic_reports/` | 58 fictional test reports, test questions with criteria, catalogue of built-in traps |
 | `results/` | raw answers and evaluations of every experiment (version suffix `_v1` … `_v23`, `_s1` … `_s5`) |
-| `notes/` | technical report, policy brief working files, figures |
+| `notes/` | technical report, experiment overview (German), figures |
+| `abgabe/` | submitted policy brief with appendices (PDF) |
 | `verlauf/` | early project material (history, not the current state) |
 
 Dataset versions are tagged `dataset-v1` … `dataset-v4` (v4 = current, 58 reports).

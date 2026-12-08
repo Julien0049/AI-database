@@ -361,7 +361,7 @@ Real answers require an OpenRouter key in `.env`; runs with a model use credit.
 
 ### 11.3 Overview of experiments
 
-Full table of all versions with change and result: `notes/policy_brief_notes.md`, section "Versuchsübersicht"; individual evaluations in `results/bewertung_*.md`. Early working material (raw interview notes, first architecture proposal, Colab notebooks of experiments v1–v13) is in the `verlauf/` folder (all in German).
+Full table of all versions with change and result: `notes/versuchsuebersicht.md` (German); individual evaluations in `results/bewertung_*.md`. Early working material (raw interview notes, first architecture proposal, Colab notebooks of experiments v1–v13) is in the `verlauf/` folder (all in German).
 
 ### 11.4 Network log of the offline run
 
