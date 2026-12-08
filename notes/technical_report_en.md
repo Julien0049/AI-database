@@ -13,7 +13,7 @@ The result is a local browser chat that answers questions about a folder of repo
 Key results:
 
 - **Sources can be checked.** Every statement is backed by a verbatim quote; the program checks each quote against the report and adds title and date as a footnote. Invented sources occurred only once, in a case where no reports were found; that case has been blocked since.
-- **The newest rule wins most of the time.** With a leading cloud model (Gemini 2.5 Pro), only 5 % of answers were unusable; in each of them an older rule appeared as valid. A program check additionally warns about possibly outdated statements.
+- **The newest rule wins most of the time.** With an established commercial cloud model (Gemini 2.5 Pro), only 5 % of answers were unusable; in each of them an older rule appeared as valid. A program check additionally warns about possibly outdated statements.
 - **The approach scales.** Each report is broken down once on arrival into short individual statements ("index cards") at 2–9 US cents per report. After that, a question costs about 3 cents and takes about 20 seconds, regardless of the size of the collection. New reports are picked up automatically.
 - **Offline operation is technically proven** – a complete test run without internet and without any connection to the outside. A small model on a laptop, however, gave 59 % unusable answers.
 - **Model size decides, but the curve flattens.** Open models that could be self-hosted: 30 % unusable answers at 27 billion parameters, 13 % at about 120 billion (one large graphics card), 11 % at about 400 billion (server with eight cards).
@@ -158,7 +158,7 @@ All reports are explicitly fictional. Weapons and tactics appear only at a gener
 - The program read differing formats correctly (date in the signature, missing heading) (v9).
 - **Date test (v10):** Two reports contradict each other without any linguistic hint; the newer one comes first and has the lower ID. The model chose the newer rule in 6 of 6 cases.
 
-*Conclusion:* With all reports in view, a leading model follows the rules. What happens with large collections remained open.
+*Conclusion:* With all reports in view, a strong commercial model (Gemini 2.5 Pro) follows the rules. What happens with large collections remained open.
 
 ### Phase B – Search with more reports (s1–s5, v11–v13, 48 reports)
 
@@ -242,7 +242,7 @@ The most frequent error across all models: an older rule presented as valid or a
 
 ## 7. Results Across Requirements
 
-| Requirement | Result (leading model, v19 architecture) | Remark |
+| Requirement | Result (Gemini 2.5 Pro, v19 architecture) | Remark |
 |---|---|---|
 | Only source of knowledge, sources | every statement with checked quote and footnote | invented sources only when no reports were found, blocked since |
 | Newest rule for rules | 5 % unusable | residual risk ~5 %; program warning in addition |
@@ -269,7 +269,7 @@ Known weaknesses across all runs:
 
 ![Unusable answers by model size](abbildungen/modellgroesse_fehler_en.png)
 
-The largest gain lies between 27 and about 120 billion parameters; above that the curve flattens. A model of the 120-billion class gives more than twice as many unusable answers as the leading cloud model, but hardly more than an open model three times its size.
+The largest gain lies between 27 and about 120 billion parameters; above that the curve flattens. A model of the 120-billion class gives more than twice as many unusable answers as the cloud model (Gemini 2.5 Pro), but hardly more than an open model three times its size.
 
 ### 8.2 Memory requirements and hardware (estimate)
 
@@ -303,7 +303,7 @@ The prices come from 2026 retailer and specialist sources and partly contradict 
 
 - **Data:** 58 fictional reports written by the agent; traps and questions come from the same agent that also grades. Real reports are longer, less uniform and contain errors.
 - **Grading:** AI-assisted against fixed criteria, spot checks by the project owner; differences of one to three answers are within the variation between runs.
-- **Models:** two leading cloud models (Gemini; Claude as an agent with a different setup), three open models, one language (German); results apply to the tested dataset size. In the Claude comparison, Claude graded a Claude model.
+- **Models:** two commercial cloud models (Gemini; Claude as an agent with a different setup), three open models, one language (German); results apply to the tested dataset size. In the Claude comparison, Claude graded a Claude model.
 - **Prices:** orders of magnitude only.
 - **Security:** The offline proof is a test on a laptop, not a security certification. In real operation the closed network ensures the separation.
 
@@ -356,7 +356,7 @@ Real answers require an OpenRouter key in `.env`; runs with a model use credit.
 | Experiments v1–v12 (old key, 10 USD/month) | not recorded individually, budget exhausted in November |
 | Experiments from v13 (new key, 50 USD for 30 days) | about 24 USD measured, plus at most approx. 3 USD for an aborted run |
 | Ingesting 58 reports into the statement database | 1.88 USD once |
-| One question in the final architecture (leading model) | approx. 3 cents |
+| One question in the final architecture (Gemini 2.5 Pro) | approx. 3 cents |
 | Offline run on the laptop | 0 USD |
 
 ### 11.3 Overview of experiments

@@ -13,7 +13,7 @@ Gebaut wurde ein lokaler Browser-Chat, der über einen Ordner mit Berichten antw
 Wichtigste Ergebnisse:
 
 - **Belege sind überprüfbar.** Jede Aussage wird mit einem wörtlichen Zitat belegt; das Programm prüft jedes Zitat gegen den Bericht und setzt Titel und Datum als Fußnote. Erfundene Belege traten nur in einem Fall ohne Berichte auf; dieser Fall ist seither gesperrt.
-- **Der neueste Stand gewinnt meistens.** Mit einem Spitzenmodell aus der Cloud (Gemini 2.5 Pro) waren nur 5 % der Antworten unbrauchbar; in jeder davon erschien ein älterer Stand als gültig. Eine Programmprüfung warnt zusätzlich bei möglicherweise überholten Aussagen.
+- **Der neueste Stand gewinnt meistens.** Mit einem etablierten kommerziellen Cloud-Modell (Gemini 2.5 Pro) waren nur 5 % der Antworten unbrauchbar; in jeder davon erschien ein älterer Stand als gültig. Eine Programmprüfung warnt zusätzlich bei möglicherweise überholten Aussagen.
 - **Das Verfahren skaliert.** Jeder Bericht wird beim Eingang einmal in kurze Einzelaussagen („Karteikarten“) zerlegt (2–9 Cent je Bericht). Danach kostet eine Frage etwa 3 Cent und 20 Sekunden, unabhängig von der Größe der Sammlung. Neue Berichte werden automatisch erfasst.
 - **Offline ist technisch nachgewiesen** – ein vollständiger Testlauf ohne Internet, ohne jede Verbindung nach außen. Ein kleines Modell auf einem Laptop lieferte aber 59 % unbrauchbare Antworten.
 - **Die Modellgröße entscheidet, die Kurve flacht ab.** Offene Modelle, die man selbst betreiben könnte: 30 % unbrauchbare Antworten bei 27 Mrd. Parametern, 13 % bei rund 120 Mrd. (eine große Grafikkarte), 11 % bei rund 400 Mrd. (Server mit acht Karten).
@@ -158,7 +158,7 @@ Alle Berichte sind ausdrücklich fiktiv. Waffen und Taktik kommen nur auf allgem
 - Abweichende Formate (Datum in der Unterschrift, fehlende Überschrift) las das Programm korrekt (v9).
 - **Datumstest (v10):** Zwei Berichte widersprechen sich ohne sprachlichen Hinweis; der neuere steht vorne und hat die kleinere Kennung. Das Modell wählte in 6 von 6 Fällen den neueren Stand.
 
-*Folgerung:* Mit allen Berichten im Blick arbeitet ein Spitzenmodell regelkonform. Offen blieb, was bei großen Sammlungen geschieht.
+*Folgerung:* Mit allen Berichten im Blick arbeitet ein starkes kommerzielles Modell (Gemini 2.5 Pro) regelkonform. Offen blieb, was bei großen Sammlungen geschieht.
 
 ### Phase B – Suche bei mehr Berichten (s1–s5, v11–v13, 48 Berichte)
 
@@ -242,7 +242,7 @@ Häufigster Fehler aller Modelle: ein älterer Stand als gültig oder gleichrang
 
 ## 7. Ergebnisse quer gelesen
 
-| Anforderung | Ergebnis (Spitzenmodell, Aufbau v19) | Bemerkung |
+| Anforderung | Ergebnis (Gemini 2.5 Pro, Aufbau v19) | Bemerkung |
 |---|---|---|
 | Einzige Wissensquelle, Belege | jede Aussage mit geprüftem Zitat und Fußnote | erfundene Belege nur ohne Berichte, seither gesperrt |
 | Neuester Stand bei Regeln | 5 % unbrauchbar | Restrisiko ~5 %; Programmwarnung zusätzlich |
@@ -269,7 +269,7 @@ Bekannte Schwächen über alle Läufe:
 
 ![Unbrauchbare Antworten nach Modellgröße](abbildungen/modellgroesse_fehler_de.png)
 
-Der größte Gewinn liegt zwischen 27 und rund 120 Mrd. Parametern; darüber flacht die Kurve ab. Ein Modell der 120-Mrd.-Klasse liefert mehr als doppelt so viele unbrauchbare Antworten wie das Spitzenmodell aus der Cloud, aber kaum mehr als ein dreimal so großes offenes Modell.
+Der größte Gewinn liegt zwischen 27 und rund 120 Mrd. Parametern; darüber flacht die Kurve ab. Ein Modell der 120-Mrd.-Klasse liefert mehr als doppelt so viele unbrauchbare Antworten wie das Cloud-Modell (Gemini 2.5 Pro), aber kaum mehr als ein dreimal so großes offenes Modell.
 
 ### 8.2 Speicherbedarf und Hardware (Schätzung)
 
@@ -303,7 +303,7 @@ Die Preisangaben stammen aus Händler- und Fachquellen von 2026 und widerspreche
 
 - **Daten:** 58 fiktive, vom Agenten verfasste Berichte; Fallen und Fragen stammen vom selben Agenten, der auch bewertet. Echte Berichte sind länger, uneinheitlicher und enthalten Fehler.
 - **Bewertung:** KI-gestützt nach festen Kriterien, Stichproben durch den Auftraggeber; Unterschiede von ein bis drei Antworten liegen im Bereich der Schwankung zwischen Läufen.
-- **Modelle:** zwei Spitzenmodelle aus der Cloud (Gemini; Claude als Agent mit anderem Aufbau), drei offene Modelle, eine Sprache (Deutsch); Ergebnisse gelten für die getestete Datensatzgröße. Beim Claude-Vergleich bewertete Claude ein Claude-Modell.
+- **Modelle:** zwei kommerzielle Cloud-Modelle (Gemini; Claude als Agent mit anderem Aufbau), drei offene Modelle, eine Sprache (Deutsch); Ergebnisse gelten für die getestete Datensatzgröße. Beim Claude-Vergleich bewertete Claude ein Claude-Modell.
 - **Preise:** nur Größenordnungen.
 - **Sicherheit:** Der Offline-Nachweis ist ein Test auf einem Laptop, keine Sicherheitszertifizierung. Im echten Betrieb sichert das geschlossene Netz die Trennung.
 
@@ -356,7 +356,7 @@ Für echte Antworten wird ein OpenRouter-Schlüssel in `.env` benötigt; Läufe 
 | Versuche v1–v12 (alter Schlüssel, 10 USD/Monat) | im Einzelnen nicht erfasst, Budget im November ausgeschöpft |
 | Versuche ab v13 (neuer Schlüssel, 50 USD für 30 Tage) | rund 24 USD gemessen, zuzüglich höchstens ca. 3 USD für einen abgebrochenen Lauf |
 | Einlesen von 58 Berichten in die Aussagen-Datenbank | 1,88 USD einmalig |
-| Eine Frage im Endaufbau (Spitzenmodell) | ca. 3 Cent |
+| Eine Frage im Endaufbau (Gemini 2.5 Pro) | ca. 3 Cent |
 | Offline-Lauf auf dem Laptop | 0 USD |
 
 ### 11.3 Versuchsübersicht
